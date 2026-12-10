@@ -26,47 +26,62 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--ink); padding-bottom: 92px;
+      background: var(--bg); color: var(--ink); padding-bottom: 94px;
     }
     header {
       background: var(--bg); border-bottom: 1px solid var(--border);
-      padding: 15px 16px 13px; text-align: center; position: sticky; top: 0; z-index: 20;
+      padding: 13px 78px 12px; text-align: center; position: sticky; top: 0; z-index: 20;
     }
     .brand-title {
-      font-family: Georgia, "Times New Roman", serif; font-size: 19px;
-      letter-spacing: 0.15em; font-weight: 500; color: var(--ink); margin: 0;
+      font-family: Georgia, "Times New Roman", serif; font-size: 15px;
+      letter-spacing: 0.08em; font-weight: 600; color: var(--ink); margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .brand-line { width: 116px; height: 1px; background: var(--gold); margin: 6px auto; }
-    .brand-sub { font-size: 10px; letter-spacing: 0.22em; color: var(--muted); font-weight: 600; }
-    .brand-sub span { color: var(--gold); margin: 0 5px; }
-    .top-left { position: absolute; left: 10px; top: 16px; }
-    .top-actions { position: absolute; right: 10px; top: 16px; display: flex; gap: 6px; }
+    @media (min-width: 520px) {
+      header { padding: 15px 110px 13px; }
+      .brand-title { font-size: 19px; letter-spacing: 0.14em; }
+    }
+    .brand-line { width: 96px; height: 1px; background: var(--gold); margin: 5px auto; }
+    .brand-sub { font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .brand-sub span { color: var(--gold); margin: 0 4px; }
+    .top-left { position: absolute; left: 10px; top: 15px; display: flex; align-items: center; }
+    .top-actions { position: absolute; right: 10px; top: 15px; display: flex; gap: 5px; }
     .sync-badge {
       font-size: 10px; color: var(--muted); background: var(--gold-soft);
-      padding: 3px 8px; border-radius: 10px; font-weight: 600;
+      padding: 4px 7px; border-radius: 9px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); line-height: 1.2;
     }
     .icon-btn {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink);
-      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--ink);
+      display: inline-flex; align-items: center; gap: 3px;
+      box-shadow: 0 1px 3px rgba(36,24,18,0.05);
     }
     main { max-width: 760px; margin: 0 auto; padding: 14px; }
     .hero-card {
       background: linear-gradient(135deg, #FFFDF8 0%, var(--gold-soft) 100%);
-      border: 1px solid var(--gold); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
+      border: 1px solid #E2CE9F; border-radius: 15px; padding: 13px 15px; margin-bottom: 11px;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 14px; margin-bottom: 11px; box-shadow: 0 2px 6px rgba(36,24,18,0.03);
     }
     .pastry-banner {
-      height: 112px; border-radius: 11px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
-      background: linear-gradient(135deg, #F6EFE0 0%, #EAD9B7 100%);
+      height: 104px; border-radius: 11px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+      background: linear-gradient(135deg, #FBF6EC 0%, #EFE2C6 100%);
       border: 1px solid #E5D3B3; overflow: hidden;
     }
     .pastry-banner img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-    .pastry-emoji { font-size: 38px; line-height: 1; }
+    .pastry-emoji { font-size: 36px; line-height: 1; }
+    .tabs-sub { display: flex; gap: 6px; margin: 0 0 10px; }
+    .tabs-sub button {
+      flex: 1; padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tabs-sub button.active {
+      background: var(--gold-soft); border-color: var(--gold); color: var(--ink);
+    }
     .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .btn {
       border: 1px solid var(--border); background: var(--card); color: var(--ink);
@@ -87,6 +102,11 @@
     .soft-panel {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px; margin-bottom: 10px;
+    }
+    .qty-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 12px;
     }
     input[type="number"], input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="date"], select, textarea {
       border: 1px solid var(--border); border-radius: 8px; padding: 8px 9px; font-size: 13px; width: 100%;
@@ -129,11 +149,11 @@
 
 <header>
   <div class="top-left">
-    <div id="syncBadge" class="sync-badge">Connexion…</div>
+    <button id="syncBadge" class="sync-badge" title="Actualiser depuis le catalogue" onclick="syncCatalogueFromSupabase()">🔄…</button>
   </div>
   <h1 class="brand-title">L’ATELIER DE STELLA</h1>
   <div class="brand-line"></div>
-  <div class="brand-sub"><span>•</span>COMMANDE EN LIGNE • ARDÈCHE<span>•</span></div>
+  <div class="brand-sub"><span>•</span>BOUTIQUE • ARDÈCHE<span>•</span></div>
   <div class="top-actions">
     <button class="icon-btn" onclick="setTab('compte')">👤 <span id="topAccountLabel">Compte</span></button>
   </div>
@@ -157,11 +177,8 @@
 </nav>
 
 <script>
-// =========================================================
-// CLÉS SUPABASE COMMUNES AVEC L'APPLICATION ATELIER
-// =========================================================
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://jzzdfbuxvdjhnuylnqwg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_i5dcreoGPMs9N-hqH7IyHg_At8uX1WK";
 
 let sb = null;
 if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
@@ -198,9 +215,10 @@ let catalogueItems = JSON.parse(JSON.stringify(FALLBACK_CATALOGUE));
 let shop = loadShopLocal();
 let ui = {
   tab: "catalogue",
+  shopFormat: "individuel",
   cat: "Tous",
   search: "",
-  selectedFormat: {},
+  pickQty: {},
   errorMsg: "",
   successMsg: "",
   authMode: "login",
@@ -212,7 +230,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v2");
+    const raw = localStorage.getItem("stella_boutique_v4");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -244,18 +262,18 @@ function loadShopLocal() {
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v2", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v4", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
 }
 
 async function syncCatalogueFromSupabase() {
   const badge = document.getElementById("syncBadge");
   if (!sb) {
-    badge.textContent = "Catalogue Démo";
+    if (badge) badge.textContent = "Loc";
     render();
     return;
   }
-  badge.textContent = "Chargement…";
+  if (badge) badge.textContent = "🔄…";
   const { data, error } = await sb
     .from("recettes_catalogue")
     .select("*")
@@ -263,56 +281,66 @@ async function syncCatalogueFromSupabase() {
 
   if (!error && Array.isArray(data) && data.length > 0) {
     catalogueItems = data;
-    badge.textContent = "Catalogue à jour ✓";
+    if (badge) badge.textContent = "✓";
   } else {
-    badge.textContent = error ? "Sync locale" : "Catalogue vide";
+    if (badge) badge.textContent = error ? "⚠️" : "✓";
   }
   render();
 }
 
-function getItemPricing(item) {
+function getVisibleCatalogueForFormat(fmt) {
+  if (fmt === "grand") {
+    return catalogueItems.filter(r => r.format === "grand");
+  }
+  return catalogueItems.filter(r => r.format !== "grand" || !!r.sell_by_slice);
+}
+
+function getItemPricingForView(item, viewFmt = ui.shopFormat) {
   const isGrand = item.format === "grand";
+  const isWholeView = isGrand && viewFmt === "grand";
   const parts = isGrand ? Math.max(1, Number(item.parts) || 8) : 1;
   const indivPrice = Math.round((Number(item.price_ttc) || 0) * 100) / 100;
   const wholePrice = item.whole_price_ttc !== null && item.whole_price_ttc !== undefined && Number(item.whole_price_ttc) > 0
     ? Math.round(Number(item.whole_price_ttc) * 100) / 100
-    : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : null);
+    : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : indivPrice);
 
   return {
     isGrand,
+    isWholeView,
     parts,
-    canBuyWhole: isGrand && wholePrice !== null,
-    canBuyIndiv: !isGrand || !!item.sell_by_slice,
-    wholePrice,
-    indivPrice
+    unitTtc: isWholeView ? wholePrice : indivPrice,
+    unitLabel: isWholeView ? `Gâteau entier (${parts} parts)` : (isGrand ? "Part individuelle" : "Individuel")
   };
+}
+
+function getPickedQty(key) {
+  return Math.max(1, Number(ui.pickQty[key]) || 1);
 }
 
 function addToCart(recipeId) {
   const item = catalogueItems.find(x => x.id === recipeId);
   if (!item) return;
-  const p = getItemPricing(item);
-  const chosenMode = ui.selectedFormat[recipeId] || (p.canBuyWhole ? "whole" : "indiv");
-  const isWholeChoice = chosenMode === "whole" && p.canBuyWhole;
-  const unitTtc = isWholeChoice ? p.wholePrice : p.indivPrice;
-  const labelMode = isWholeChoice ? `Gâteau entier (${p.parts} parts)` : (p.isGrand ? "Part individuelle" : "Individuel");
+  const p = getItemPricingForView(item, ui.shopFormat);
+  const mode = p.isWholeView ? "whole" : "indiv";
+  const key = recipeId + "_" + mode;
+  const addQty = getPickedQty(key);
 
-  const key = recipeId + "_" + (isWholeChoice ? "whole" : "indiv");
   const existing = shop.cart.find(c => c.key === key);
   if (existing) {
-    existing.qty += 1;
+    existing.qty += addQty;
   } else {
     shop.cart.push({
       key,
       recipeId: item.id,
       name: item.name,
-      mode: isWholeChoice ? "whole" : "indiv",
-      labelMode,
+      mode,
+      labelMode: p.unitLabel,
       partsPerWhole: p.parts,
-      unitTtc,
-      qty: 1
+      unitTtc: p.unitTtc,
+      qty: addQty
     });
   }
+  ui.pickQty[key] = 1;
   saveShopLocal();
   render();
 }
@@ -481,18 +509,26 @@ function render() {
 
 function renderCatalogue() {
   const cats = ["Tous", "Tartes", "Entremets", "Classiques", "Secs", "Saisonnier"];
-  const list = catalogueItems.filter(r => {
+  const fmtList = getVisibleCatalogueForFormat(ui.shopFormat);
+  const list = fmtList.filter(r => {
     const okCat = ui.cat === "Tous" || r.category === ui.cat;
     const okSearch = !ui.search.trim() || (r.name || "").toLowerCase().includes(ui.search.trim().toLowerCase());
     return okCat && okSearch;
   });
 
+  const qtyChoices = [1, 2, 3, 4, 6, 8, 10, 12];
+
   return `
     <div class="hero-card">
-      <div style="font-weight:700;font-size:15px">Pâtisserie artisanale sur commande en Ardèche</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45">
-        Fait maison à la commande · Retrait au labo ou livraison locale · Paiement CB, Apple/Google Pay, PayPal ou virement.
+      <div style="font-weight:700;font-size:15px">Pâtisserie sur commande en Ardèche</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4">
+        Retrait au labo ou livraison locale · Paiement CB, Apple/Google Pay, PayPal ou virement.
       </div>
+    </div>
+
+    <div class="tabs-sub">
+      <button class="${ui.shopFormat === 'individuel' ? 'active' : ''}" onclick="ui.shopFormat='individuel';render()">🧁 Individuel / Part</button>
+      <button class="${ui.shopFormat === 'grand' ? 'active' : ''}" onclick="ui.shopFormat='grand';render()">🎂 Gâteau entier</button>
     </div>
 
     <div style="margin-bottom:8px">
@@ -504,9 +540,10 @@ function renderCatalogue() {
     </div>
 
     ${list.map(r => {
-      const p = getItemPricing(r);
-      const chosenMode = ui.selectedFormat[r.id] || (p.canBuyWhole ? "whole" : "indiv");
-      const activePrice = (chosenMode === "whole" && p.canBuyWhole) ? p.wholePrice : p.indivPrice;
+      const p = getItemPricingForView(r, ui.shopFormat);
+      const modeKey = r.id + "_" + (p.isWholeView ? "whole" : "indiv");
+      const q = getPickedQty(modeKey);
+      const lineTotal = p.unitTtc * q;
       const ico = CAT_VISUALS[r.category] || "🧁";
 
       return `
@@ -517,7 +554,9 @@ function renderCatalogue() {
               : `<span class="pastry-emoji">${ico}</span>
                  <div style="text-align:right">
                    <span class="pill">${r.category}</span>
-                   ${r.dlc_days ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">Fraîcheur ${r.dlc_days}j</div>` : ""}
+                   <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                     ${p.isWholeView ? p.parts + ' parts' : (r.dlc_days ? 'Fraîcheur ' + r.dlc_days + 'j' : p.unitLabel)}
+                   </div>
                  </div>`
             }
           </div>
@@ -526,32 +565,24 @@ function renderCatalogue() {
             <div style="flex:1;min-width:0">
               <div style="font-weight:700;font-size:16px">${r.name}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:3px">
-                Allergènes : ${r.allergens ? r.allergens : "Aucun allergène majeur"}
+                ${p.unitLabel} · Allergènes : ${r.allergens ? r.allergens : "Aucun allergène majeur"}
               </div>
             </div>
             <div style="text-align:right;flex-shrink:0">
-              <div style="font-size:18px;font-weight:700">${activePrice.toFixed(2)} €</div>
-              <div style="font-size:11px;color:var(--muted)">TTC</div>
+              <div style="font-size:18px;font-weight:700">${p.unitTtc.toFixed(2)} €</div>
+              <div style="font-size:11px;color:var(--muted)">TTC / ${p.isWholeView ? 'gâteau' : 'u'}</div>
             </div>
           </div>
 
-          ${(p.canBuyWhole && p.canBuyIndiv) ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
-              <button class="btn btn-sm ${chosenMode === 'whole' ? 'btn-primary' : ''}" onclick="ui.selectedFormat['${r.id}']='whole';render()">
-                Entier (${p.parts} parts) · ${p.wholePrice.toFixed(2)} €
-              </button>
-              <button class="btn btn-sm ${chosenMode === 'indiv' ? 'btn-primary' : ''}" onclick="ui.selectedFormat['${r.id}']='indiv';render()">
-                À la part · ${p.indivPrice.toFixed(2)} €
-              </button>
-            </div>
-          ` : `
-            <div style="font-size:12px;color:var(--muted);margin-top:8px">
-              Format : <strong>${p.canBuyWhole ? 'Gâteau entier (' + p.parts + ' parts)' : 'Gâteau individuel'}</strong>
-            </div>
-          `}
+          <div class="qty-row">
+            <span style="font-weight:700">Quantité :</span>
+            <select style="width:125px;padding:5px 8px" aria-label="Quantité" onchange="ui.pickQty['${modeKey}']=Number(this.value)||1;render()">
+              ${qtyChoices.map(n => `<option value="${n}" ${q === n ? 'selected' : ''}>${n} ${p.isWholeView ? (n > 1 ? 'gâteaux' : 'gâteau') : (n > 1 ? 'unités' : 'unité')}</option>`).join("")}
+            </select>
+          </div>
 
           <button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="addToCart('${r.id}')">
-            + Ajouter au panier (${activePrice.toFixed(2)} €)
+            + Ajouter au panier (${lineTotal.toFixed(2)} € TTC)
           </button>
         </div>
       `;
@@ -653,8 +684,8 @@ function renderPanier() {
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:8px">
           ${shop.paymentMethod === "Virement bancaire"
-            ? "Le RIB de L’Atelier de Stella s'affichera après validation. La commande sera confirmée dès réception du virement."
-            : "Règlement sécurisé : votre commande partira directement dans le planning de fabrication du labo."}
+            ? "La commande sera enregistrée en attente de virement pour validation par l’atelier."
+            : "Règlement enregistré : votre commande remonte directement dans le planning de fabrication du labo."}
         </div>
       </div>
 
