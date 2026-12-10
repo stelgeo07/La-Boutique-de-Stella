@@ -61,10 +61,11 @@
     }
     .pastry-banner {
       height: 112px; border-radius: 11px; margin-bottom: 10px;
-      display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
       background: linear-gradient(135deg, #F6EFE0 0%, #EAD9B7 100%);
-      border: 1px solid #E5D3B3;
+      border: 1px solid #E5D3B3; overflow: hidden;
     }
+    .pastry-banner img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
     .pastry-emoji { font-size: 38px; line-height: 1; }
     .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .btn {
@@ -75,7 +76,6 @@
     .btn-primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
     .btn-gold { background: var(--gold); color: #FFF; border-color: var(--gold); }
     .btn-green { background: var(--green); color: #FFF; border-color: var(--green); width: 100%; padding: 13px; font-size: 15px; }
-    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #FCA5A5; }
     .filters .btn.active { background: var(--ink); color: #FFF; }
     .pill {
       display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 99px;
@@ -179,28 +179,11 @@ function addDaysKey(baseKey, offsetDays) {
   return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
 }
 
-const FALLBACK_ATELIER = {
-  settings: { tva: 5.5 },
-  ingredients: [
-    { id: "farine", name: "Farine T55", packSize: 1000, packPrice: 1.40, allergen: "Gluten (blé)" },
-    { id: "sucre", name: "Sucre semoule", packSize: 1000, packPrice: 1.60, allergen: "" },
-    { id: "beurre", name: "Beurre doux AOP", packSize: 1000, packPrice: 9.80, allergen: "Lait" },
-    { id: "oeufs", name: "Œufs entiers", packSize: 30, packPrice: 7.50, allergen: "Œufs" },
-    { id: "creme", name: "Crème liquide 35%", packSize: 1000, packPrice: 4.90, allergen: "Lait" },
-    { id: "chocolat", name: "Chocolat noir 70%", packSize: 1000, packPrice: 14.50, allergen: "Soja (traces)" },
-    { id: "amande", name: "Poudre d'amande", packSize: 1000, packPrice: 11.20, allergen: "Fruits à coque (amande)" },
-    { id: "praline", name: "Praliné noisette", packSize: 1000, packPrice: 16.50, allergen: "Fruits à coque (noisette)" },
-    { id: "citron", name: "Citrons jaunes", packSize: 1000, packPrice: 3.40, allergen: "" },
-    { id: "framboise", name: "Framboises fraîches", packSize: 1000, packPrice: 13.00, allergen: "" },
-    { id: "vanille", name: "Gousse de vanille", packSize: 10, packPrice: 18.00, allergen: "" }
-  ],
-  recipes: [
-    { id: "tarte-citron", name: "Tarte citron meringuée", format: "individuel", parts: 1, sellBySlice: false, sliceMarkupPct: 8, category: "Tartes", margin: 60, items: [{ id: "farine", qty: 45 }, { id: "beurre", qty: 25 }, { id: "sucre", qty: 40 }, { id: "oeufs", qty: 1 }, { id: "citron", qty: 55 }] },
-    { id: "flan-vanille", name: "Flan vanille feuilleté", format: "grand", parts: 8, sellBySlice: true, sliceMarkupPct: 8, category: "Classiques", margin: 60, items: [{ id: "farine", qty: 320 }, { id: "beurre", qty: 240 }, { id: "sucre", qty: 280 }, { id: "oeufs", qty: 6 }, { id: "creme", qty: 640 }, { id: "vanille", qty: 1 }] },
-    { id: "paris-brest", name: "Paris-Brest praliné", format: "individuel", parts: 1, sellBySlice: false, sliceMarkupPct: 8, category: "Classiques", margin: 60, items: [{ id: "farine", qty: 30 }, { id: "beurre", qty: 35 }, { id: "oeufs", qty: 1 }, { id: "creme", qty: 50 }, { id: "praline", qty: 30 }] }
-  ],
-  ordersByDate: {}
-};
+const FALLBACK_CATALOGUE = [
+  { id: "tarte-citron", name: "Tarte citron meringuée", category: "Tartes", format: "individuel", parts: 1, sell_by_slice: false, slice_markup_pct: 8, price_ttc: 3.60, whole_price_ttc: null, allergens: "Gluten (blé), Lait, Œufs", dlc_days: 2, photo_url: "", active: true },
+  { id: "flan-vanille", name: "Flan vanille feuilleté", category: "Classiques", format: "grand", parts: 8, sell_by_slice: true, slice_markup_pct: 8, price_ttc: 3.67, whole_price_ttc: 27.20, allergens: "Gluten (blé), Lait, Œufs", dlc_days: 3, photo_url: "", active: true },
+  { id: "paris-brest", name: "Paris-Brest praliné", category: "Classiques", format: "individuel", parts: 1, sell_by_slice: false, slice_markup_pct: 8, price_ttc: 3.90, whole_price_ttc: null, allergens: "Gluten (blé), Lait, Œufs, Fruits à coque (noisette)", dlc_days: 2, photo_url: "", active: true }
+];
 
 const CAT_VISUALS = {
   "Tartes": "🥧",
@@ -210,7 +193,7 @@ const CAT_VISUALS = {
   "Saisonnier": "🎄"
 };
 
-let atelierData = JSON.parse(JSON.stringify(FALLBACK_ATELIER));
+let catalogueItems = JSON.parse(JSON.stringify(FALLBACK_CATALOGUE));
 
 let shop = loadShopLocal();
 let ui = {
@@ -229,7 +212,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v1");
+    const raw = localStorage.getItem("stella_boutique_v2");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -239,7 +222,7 @@ function loadShopLocal() {
         loggedEmail: p.loggedEmail || "",
         deliveryDate: p.deliveryDate || addDaysKey(todayKey(), 1),
         deliveryMode: p.deliveryMode || "Retrait au labo (Ardèche)",
-        deliverySlot: p.deliverySlot || "10h00 - 12h00",
+        deliverySlot: p.deliverySlot || "10h30 - 12h00",
         deliveryAddress: p.deliveryAddress || "",
         paymentMethod: p.paymentMethod || "Carte bancaire",
         myOrders: Array.isArray(p.myOrders) ? p.myOrders : []
@@ -253,7 +236,7 @@ function loadShopLocal() {
     loggedEmail: "",
     deliveryDate: addDaysKey(todayKey(), 1),
     deliveryMode: "Retrait au labo (Ardèche)",
-    deliverySlot: "10h00 - 12h00",
+    deliverySlot: "10h30 - 12h00",
     deliveryAddress: "",
     paymentMethod: "Carte bancaire",
     myOrders: []
@@ -261,11 +244,11 @@ function loadShopLocal() {
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v1", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v2", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
 }
 
-async function syncAtelierCatalogue() {
+async function syncCatalogueFromSupabase() {
   const badge = document.getElementById("syncBadge");
   if (!sb) {
     badge.textContent = "Catalogue Démo";
@@ -273,79 +256,56 @@ async function syncAtelierCatalogue() {
     return;
   }
   badge.textContent = "Chargement…";
-  const { data, error } = await sb.from("atelier_state").select("data").eq("id", "stella_main").single();
-  if (!error && data && data.data && Array.isArray(data.data.recipes)) {
-    atelierData = data.data;
+  const { data, error } = await sb
+    .from("recettes_catalogue")
+    .select("*")
+    .eq("active", true);
+
+  if (!error && Array.isArray(data) && data.length > 0) {
+    catalogueItems = data;
     badge.textContent = "Catalogue à jour ✓";
   } else {
-    badge.textContent = "Hors-ligne";
+    badge.textContent = error ? "Sync locale" : "Catalogue vide";
   }
   render();
 }
 
-function getIng(id) {
-  return (atelierData.ingredients || []).find(i => i.id === id);
-}
-
-// =========================================================
-// CALCUL DES PRIX TTC PARTICULIER IDENTIQUE À L'ATELIER
-// =========================================================
-function getRetailPrices(r) {
-  const tva = Number(atelierData.settings && atelierData.settings.tva) || 5.5;
-  const isGrand = r.format === "grand";
-  const parts = isGrand ? Math.max(1, Number(r.parts) || 8) : 1;
-
-  let matCost = 0;
-  (r.items || []).forEach(it => {
-    const ing = getIng(it.id);
-    if (ing && ing.packSize > 0) matCost += (ing.packPrice / ing.packSize) * it.qty;
-  });
-
-  const marginPct = Math.min(85, Math.max(10, Number(r.margin) || 60));
-  const basePartCost = matCost / parts;
-  const basePartHt = basePartCost / (1 - marginPct / 100);
-  const basePartTtc = basePartHt * (1 + tva / 100);
-
-  const wholeTtc = Math.round(basePartTtc * parts * 100) / 100;
-  const markup = 1 + (Math.max(0, Number(r.sliceMarkupPct) || 0) / 100);
-  const indivOrSliceTtc = Math.round((isGrand ? basePartTtc * markup : basePartTtc) * 100) / 100;
-
-  const allergens = [...new Set(
-    (r.items || [])
-      .map(it => getIng(it.id))
-      .filter(ing => ing && ing.allergen)
-      .map(ing => ing.allergen)
-  )];
+function getItemPricing(item) {
+  const isGrand = item.format === "grand";
+  const parts = isGrand ? Math.max(1, Number(item.parts) || 8) : 1;
+  const indivPrice = Math.round((Number(item.price_ttc) || 0) * 100) / 100;
+  const wholePrice = item.whole_price_ttc !== null && item.whole_price_ttc !== undefined && Number(item.whole_price_ttc) > 0
+    ? Math.round(Number(item.whole_price_ttc) * 100) / 100
+    : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : null);
 
   return {
     isGrand,
     parts,
-    canBuyWhole: isGrand,
-    canBuyIndiv: !isGrand || !!r.sellBySlice,
-    wholeTtc,
-    indivOrSliceTtc,
-    allergens
+    canBuyWhole: isGrand && wholePrice !== null,
+    canBuyIndiv: !isGrand || !!item.sell_by_slice,
+    wholePrice,
+    indivPrice
   };
 }
 
 function addToCart(recipeId) {
-  const r = (atelierData.recipes || []).find(x => x.id === recipeId);
-  if (!r) return;
-  const p = getRetailPrices(r);
+  const item = catalogueItems.find(x => x.id === recipeId);
+  if (!item) return;
+  const p = getItemPricing(item);
   const chosenMode = ui.selectedFormat[recipeId] || (p.canBuyWhole ? "whole" : "indiv");
   const isWholeChoice = chosenMode === "whole" && p.canBuyWhole;
-  const unitTtc = isWholeChoice ? p.wholeTtc : p.indivOrSliceTtc;
+  const unitTtc = isWholeChoice ? p.wholePrice : p.indivPrice;
   const labelMode = isWholeChoice ? `Gâteau entier (${p.parts} parts)` : (p.isGrand ? "Part individuelle" : "Individuel");
 
   const key = recipeId + "_" + (isWholeChoice ? "whole" : "indiv");
-  const existing = shop.cart.find(item => item.key === key);
+  const existing = shop.cart.find(c => c.key === key);
   if (existing) {
     existing.qty += 1;
   } else {
     shop.cart.push({
       key,
-      recipeId: r.id,
-      name: r.name,
+      recipeId: item.id,
+      name: item.name,
       mode: isWholeChoice ? "whole" : "indiv",
       labelMode,
       partsPerWhole: p.parts,
@@ -386,9 +346,6 @@ function setTab(t) {
   render();
 }
 
-// =========================================================
-// COMPTE CLIENT (E-MAIL + MOT DE PASSE)
-// =========================================================
 function submitClientAuth() {
   const email = (ui.authEmail || "").trim().toLowerCase();
   const pass = (ui.authPass || "").trim();
@@ -438,9 +395,6 @@ function logoutClient() {
   render();
 }
 
-// =========================================================
-// VALIDATION DE COMMANDE & ENVOI VERS L'AGENDA ATELIER
-// =========================================================
 async function submitCustomerOrder() {
   ui.errorMsg = "";
   ui.successMsg = "";
@@ -482,40 +436,30 @@ async function submitCustomerOrder() {
     items: JSON.parse(JSON.stringify(shop.cart))
   };
 
-  // Envoi dans la base partagée Supabase pour remontée directe dans le Planning Atelier
   if (sb) {
-    const { data: latestRow } = await sb.from("atelier_state").select("data").eq("id", "stella_main").single();
-    const freshData = (latestRow && latestRow.data) ? latestRow.data : atelierData;
-    if (!freshData.ordersByDate) freshData.ordersByDate = {};
-    if (!freshData.ordersByDate[dateStr]) freshData.ordersByDate[dateStr] = [];
+    const payload = {
+      id: orderRef,
+      order_date: dateStr,
+      client_name: name,
+      client_phone: phone,
+      client_email: email,
+      delivery_mode: shop.deliveryMode,
+      delivery_slot: shop.deliverySlot,
+      delivery_address: shop.deliveryAddress || "",
+      source: "Particulier",
+      payment_method: shop.paymentMethod,
+      billing_status: billingStatus,
+      paid: !isVirement,
+      total_ttc: totalTtc,
+      items: shop.cart
+    };
 
-    shop.cart.forEach((item, idx) => {
-      const r = (freshData.recipes || []).find(x => x.id === item.recipeId);
-      const isGrandRecipe = r && r.format === "grand";
-      // Conversion cohérente avec le planning Atelier : si le client prend 1 gâteau entier, qty = 1 ; s'il prend des parts individuelles d'un grand format, on convertit
-      const atelierQty = (isGrandRecipe && item.mode === "indiv")
-        ? Math.max(1, Math.ceil(item.qty / Math.max(1, item.partsPerWhole || 8)))
-        : item.qty;
-
-      freshData.ordersByDate[dateStr].push({
-        id: `cmd_web_${Date.now()}_${idx}`,
-        client: `${name} (${phone} · ${email}) [${shop.deliveryMode} ${shop.deliverySlot}]`,
-        recipeId: item.recipeId,
-        qty: atelierQty,
-        unitPriceTtc: item.unitTtc,
-        payment: shop.paymentMethod,
-        billingStatus,
-        paid: !isVirement,
-        source: "Particulier"
-      });
-    });
-
-    await sb.from("atelier_state").upsert({
-      id: "stella_main",
-      data: freshData,
-      updated_at: new Date().toISOString()
-    });
-    atelierData = freshData;
+    const { error } = await sb.from("commandes_atelier").insert(payload);
+    if (error) {
+      ui.errorMsg = "Erreur d'enregistrement de la commande : " + error.message;
+      render();
+      return;
+    }
   }
 
   shop.myOrders.unshift(localOrderSummary);
@@ -527,9 +471,6 @@ async function submitCustomerOrder() {
   render();
 }
 
-// =========================================================
-// RENDU DES 3 ÉCRANS CLIENT
-// =========================================================
 function render() {
   updateNavBadges();
   const app = document.getElementById("app");
@@ -540,9 +481,9 @@ function render() {
 
 function renderCatalogue() {
   const cats = ["Tous", "Tartes", "Entremets", "Classiques", "Secs", "Saisonnier"];
-  const list = (atelierData.recipes || []).filter(r => {
+  const list = catalogueItems.filter(r => {
     const okCat = ui.cat === "Tous" || r.category === ui.cat;
-    const okSearch = !ui.search.trim() || r.name.toLowerCase().includes(ui.search.trim().toLowerCase());
+    const okSearch = !ui.search.trim() || (r.name || "").toLowerCase().includes(ui.search.trim().toLowerCase());
     return okCat && okSearch;
   });
 
@@ -563,26 +504,29 @@ function renderCatalogue() {
     </div>
 
     ${list.map(r => {
-      const p = getRetailPrices(r);
+      const p = getItemPricing(r);
       const chosenMode = ui.selectedFormat[r.id] || (p.canBuyWhole ? "whole" : "indiv");
-      const activePrice = (chosenMode === "whole" && p.canBuyWhole) ? p.wholeTtc : p.indivOrSliceTtc;
+      const activePrice = (chosenMode === "whole" && p.canBuyWhole) ? p.wholePrice : p.indivPrice;
       const ico = CAT_VISUALS[r.category] || "🧁";
 
       return `
         <div class="card">
           <div class="pastry-banner">
-            <span class="pastry-emoji">${ico}</span>
-            <div style="text-align:right">
-              <span class="pill">${r.category}</span>
-              ${r.dlcDays ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">Fraîcheur ${r.dlcDays}j</div>` : ""}
-            </div>
+            ${r.photo_url
+              ? `<img src="${r.photo_url.replace(/"/g, '&quot;')}" alt="${(r.name || '').replace(/"/g, '&quot;')}" />`
+              : `<span class="pastry-emoji">${ico}</span>
+                 <div style="text-align:right">
+                   <span class="pill">${r.category}</span>
+                   ${r.dlc_days ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">Fraîcheur ${r.dlc_days}j</div>` : ""}
+                 </div>`
+            }
           </div>
 
           <div class="row-between" style="align-items:flex-start">
             <div style="flex:1;min-width:0">
               <div style="font-weight:700;font-size:16px">${r.name}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:3px">
-                Allergènes : ${p.allergens.length ? p.allergens.join(", ") : "Aucun allergène majeur"}
+                Allergènes : ${r.allergens ? r.allergens : "Aucun allergène majeur"}
               </div>
             </div>
             <div style="text-align:right;flex-shrink:0">
@@ -594,10 +538,10 @@ function renderCatalogue() {
           ${(p.canBuyWhole && p.canBuyIndiv) ? `
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
               <button class="btn btn-sm ${chosenMode === 'whole' ? 'btn-primary' : ''}" onclick="ui.selectedFormat['${r.id}']='whole';render()">
-                Entier (${p.parts} parts) · ${p.wholeTtc.toFixed(2)} €
+                Entier (${p.parts} parts) · ${p.wholePrice.toFixed(2)} €
               </button>
               <button class="btn btn-sm ${chosenMode === 'indiv' ? 'btn-primary' : ''}" onclick="ui.selectedFormat['${r.id}']='indiv';render()">
-                À la part · ${p.indivOrSliceTtc.toFixed(2)} €
+                À la part · ${p.indivPrice.toFixed(2)} €
               </button>
             </div>
           ` : `
@@ -776,7 +720,7 @@ function renderCompte() {
 }
 
 render();
-syncAtelierCatalogue();
+syncCatalogueFromSupabase();
 </script>
 </body>
 </html>
