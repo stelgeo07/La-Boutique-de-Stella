@@ -67,7 +67,7 @@
       padding: 14px; margin-bottom: 11px; box-shadow: 0 2px 6px rgba(36,24,18,0.03);
     }
     .pastry-banner {
-      height: 104px; border-radius: 11px; margin-bottom: 10px;
+      height: 138px; border-radius: 11px; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
       background: linear-gradient(135deg, #FBF6EC 0%, #EFE2C6 100%);
       border: 1px solid #E5D3B3; overflow: hidden;
@@ -235,7 +235,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v6");
+    const raw = localStorage.getItem("stella_boutique_v7");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -248,13 +248,13 @@ function loadShopLocal() {
         deliverySlot: p.deliverySlot || "10h30 - 12h00",
         deliveryAddress: p.deliveryAddress || "",
         paymentMethod: p.paymentMethod || "Virement bancaire",
-        paymentConfig: {
+        shopPaymentInfo: {
           holder: "L’Atelier de Stella",
           iban: "",
           bic: "",
           paypalUrlOrEmail: "",
           cardPaymentUrl: "",
-          ...(p.paymentConfig || {})
+          ...(p.shopPaymentInfo || {})
         },
         myOrders: Array.isArray(p.myOrders) ? p.myOrders : []
       };
@@ -270,7 +270,7 @@ function loadShopLocal() {
     deliverySlot: "10h30 - 12h00",
     deliveryAddress: "",
     paymentMethod: "Virement bancaire",
-    paymentConfig: {
+    shopPaymentInfo: {
       holder: "L’Atelier de Stella",
       iban: "",
       bic: "",
@@ -282,7 +282,7 @@ function loadShopLocal() {
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v6", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v7", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
 }
 
@@ -514,12 +514,11 @@ async function submitCustomerOrder() {
     }
   }
 
-  if (shop.paymentMethod === "PayPal" && shop.paymentConfig.paypalUrlOrEmail) {
-    const pp = shop.paymentConfig.paypalUrlOrEmail.trim();
-    if (pp.startsWith("http")) window.open(pp, "_blank");
-  } else if ((shop.paymentMethod === "Carte bancaire" || shop.paymentMethod === "Apple Pay / Google Pay") && shop.paymentConfig.cardPaymentUrl) {
-    const cu = shop.paymentConfig.cardPaymentUrl.trim();
-    if (cu.startsWith("http")) window.open(cu, "_blank");
+  const pi = shop.shopPaymentInfo || {};
+  if (shop.paymentMethod === "PayPal" && pi.paypalUrlOrEmail && pi.paypalUrlOrEmail.trim().startsWith("http")) {
+    window.open(pi.paypalUrlOrEmail.trim(), "_blank");
+  } else if ((shop.paymentMethod === "Carte bancaire" || shop.paymentMethod === "Apple Pay / Google Pay") && pi.cardPaymentUrl && pi.cardPaymentUrl.trim().startsWith("http")) {
+    window.open(pi.cardPaymentUrl.trim(), "_blank");
   }
 
   shop.myOrders.unshift(localOrderSummary);
@@ -627,6 +626,7 @@ function renderCatalogue() {
 function renderPanier() {
   const totalTtc = getCartTotal();
   const minDate = addDaysKey(todayKey(), 1);
+  const pi = shop.shopPaymentInfo || {};
   const payMethods = [
     { id: "Virement bancaire", label: "🏦 Virement" },
     { id: "Carte bancaire", label: "💳 Carte bancaire" },
@@ -720,21 +720,19 @@ function renderPanier() {
         ${shop.paymentMethod === "Virement bancaire" ? `
           <div class="bank-box">
             <strong>Coordonnées de virement de l’atelier :</strong><br>
-            Bénéficiaire : <strong>${(shop.paymentConfig.holder || 'L’Atelier de Stella')}</strong><br>
-            IBAN : <strong>${(shop.paymentConfig.iban || 'Non renseigné — à saisir dans Mes commandes')}</strong><br>
-            BIC : <strong>${(shop.paymentConfig.bic || '—')}</strong>
+            Bénéficiaire : <strong>${(pi.holder || 'L’Atelier de Stella')}</strong><br>
+            IBAN : <strong>${(pi.iban || 'Communiqué par L’Atelier de Stella')}</strong><br>
+            BIC : <strong>${(pi.bic || '—')}</strong>
           </div>
         ` : (shop.paymentMethod === "PayPal" ? `
           <div class="bank-box">
             <strong>Paiement PayPal :</strong><br>
-            Compte / lien : <strong>${(shop.paymentConfig.paypalUrlOrEmail || 'À renseigner dans Mes commandes')}</strong>
+            ${pi.paypalUrlOrEmail ? `Compte / lien : <strong>${pi.paypalUrlOrEmail}</strong>` : "Règlement via le compte PayPal de L’Atelier de Stella."}
           </div>
         ` : `
           <div class="bank-box">
             <strong>Paiement ${shop.paymentMethod} :</strong><br>
-            ${shop.paymentConfig.cardPaymentUrl
-              ? `Lien sécurisé configuré : <strong>${shop.paymentConfig.cardPaymentUrl}</strong>`
-              : "Astuce : vous pouvez coller votre lien de paiement CB / Wallet (ex. Stripe Payment Link) dans l'onglet Mes commandes."}
+            ${pi.cardPaymentUrl ? `Lien sécurisé : <strong>${pi.cardPaymentUrl}</strong>` : "Règlement pris en compte pour votre commande."}
           </div>
         `)}
       </div>
@@ -778,29 +776,6 @@ function renderCompte() {
           </button>
         </div>
       `}
-    </div>
-
-    <div class="card">
-      <strong style="font-size:14px">🏦 Coordonnées bancaires &amp; paiement (Virement / PayPal / CB)</strong>
-      <div style="display:grid;gap:8px;margin-top:8px;font-size:12px">
-        <label>Titulaire du compte
-          <input type="text" value="${(shop.paymentConfig.holder || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.holder=this.value;saveShopLocal()" />
-        </label>
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
-          <label>IBAN (pour recevoir les virements)
-            <input type="text" placeholder="FR76 ...." value="${(shop.paymentConfig.iban || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.iban=this.value;saveShopLocal()" />
-          </label>
-          <label>BIC
-            <input type="text" placeholder="BNPAFRPP" value="${(shop.paymentConfig.bic || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.bic=this.value;saveShopLocal()" />
-          </label>
-        </div>
-        <label>Compte ou lien PayPal (optionnel)
-          <input type="text" placeholder="https://paypal.me/... ou mail@exemple.fr" value="${(shop.paymentConfig.paypalUrlOrEmail || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.paypalUrlOrEmail=this.value;saveShopLocal()" />
-        </label>
-        <label>Lien paiement CB / Apple Pay / Google Pay (optionnel)
-          <input type="text" placeholder="https://buy.stripe.com/..." value="${(shop.paymentConfig.cardPaymentUrl || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.cardPaymentUrl=this.value;saveShopLocal()" />
-        </label>
-      </div>
     </div>
 
     <div class="card">
