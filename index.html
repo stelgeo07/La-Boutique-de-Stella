@@ -30,7 +30,7 @@
     }
     header {
       background: var(--bg); border-bottom: 1px solid var(--border);
-      padding: 13px 78px 12px; text-align: center; position: sticky; top: 0; z-index: 20;
+      padding: 13px 82px 12px; text-align: center; position: sticky; top: 0; z-index: 20;
     }
     .brand-title {
       font-family: Georgia, "Times New Roman", serif; font-size: 15px;
@@ -102,6 +102,10 @@
     .soft-panel {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px; margin-bottom: 10px;
+    }
+    .bank-box {
+      background: #FFFDF7; border: 1px solid var(--gold); border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.5;
     }
     .qty-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -211,6 +215,7 @@ const CAT_VISUALS = {
 };
 
 let catalogueItems = JSON.parse(JSON.stringify(FALLBACK_CATALOGUE));
+let syncDetailError = "";
 
 let shop = loadShopLocal();
 let ui = {
@@ -230,7 +235,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v4");
+    const raw = localStorage.getItem("stella_boutique_v5");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -242,7 +247,15 @@ function loadShopLocal() {
         deliveryMode: p.deliveryMode || "Retrait au labo (Ardèche)",
         deliverySlot: p.deliverySlot || "10h30 - 12h00",
         deliveryAddress: p.deliveryAddress || "",
-        paymentMethod: p.paymentMethod || "Carte bancaire",
+        paymentMethod: p.paymentMethod || "Virement bancaire",
+        paymentConfig: {
+          holder: "L’Atelier de Stella",
+          iban: "",
+          bic: "",
+          paypalUrlOrEmail: "",
+          cardPaymentUrl: "",
+          ...(p.paymentConfig || {})
+        },
         myOrders: Array.isArray(p.myOrders) ? p.myOrders : []
       };
     }
@@ -256,18 +269,26 @@ function loadShopLocal() {
     deliveryMode: "Retrait au labo (Ardèche)",
     deliverySlot: "10h30 - 12h00",
     deliveryAddress: "",
-    paymentMethod: "Carte bancaire",
+    paymentMethod: "Virement bancaire",
+    paymentConfig: {
+      holder: "L’Atelier de Stella",
+      iban: "",
+      bic: "",
+      paypalUrlOrEmail: "",
+      cardPaymentUrl: ""
+    },
     myOrders: []
   };
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v4", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v5", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
 }
 
 async function syncCatalogueFromSupabase() {
   const badge = document.getElementById("syncBadge");
+  syncDetailError = "";
   if (!sb) {
     if (badge) badge.textContent = "Loc";
     render();
@@ -276,14 +297,17 @@ async function syncCatalogueFromSupabase() {
   if (badge) badge.textContent = "🔄…";
   const { data, error } = await sb
     .from("recettes_catalogue")
-    .select("*")
-    .eq("active", true);
+    .select("*");
 
-  if (!error && Array.isArray(data) && data.length > 0) {
-    catalogueItems = data;
+  if (error) {
+    syncDetailError = error.message || "Erreur Supabase";
+    if (badge) badge.textContent = "⚠️";
+  } else if (Array.isArray(data) && data.length > 0) {
+    catalogueItems = data.filter(r => r.active !== false);
     if (badge) badge.textContent = "✓";
   } else {
-    if (badge) badge.textContent = error ? "⚠️" : "✓";
+    syncDetailError = "Table recettes_catalogue vide";
+    if (badge) badge.textContent = "⚠️";
   }
   render();
 }
@@ -490,11 +514,19 @@ async function submitCustomerOrder() {
     }
   }
 
+  if (shop.paymentMethod === "PayPal" && shop.paymentConfig.paypalUrlOrEmail) {
+    const pp = shop.paymentConfig.paypalUrlOrEmail.trim();
+    if (pp.startsWith("http")) window.open(pp, "_blank");
+  } else if ((shop.paymentMethod === "Carte bancaire" || shop.paymentMethod === "Apple Pay / Google Pay") && shop.paymentConfig.cardPaymentUrl) {
+    const cu = shop.paymentConfig.cardPaymentUrl.trim();
+    if (cu.startsWith("http")) window.open(cu, "_blank");
+  }
+
   shop.myOrders.unshift(localOrderSummary);
   shop.cart = [];
   saveShopLocal();
 
-  ui.successMsg = `Commande ${orderRef} confirmée pour le ${dateStr} (${shop.deliverySlot}) ! Total : ${totalTtc.toFixed(2)} € TTC (${shop.paymentMethod}).`;
+  ui.successMsg = `Commande ${orderRef} enregistrée pour le ${dateStr} (${shop.deliverySlot}) · Total : ${totalTtc.toFixed(2)} € TTC (${shop.paymentMethod}).`;
   ui.tab = "compte";
   render();
 }
@@ -519,10 +551,12 @@ function renderCatalogue() {
   const qtyChoices = [1, 2, 3, 4, 6, 8, 10, 12];
 
   return `
+    ${syncDetailError ? `<div class="alert-err">⚠️ Synchro Supabase : ${syncDetailError} (touche 🔄 en haut à gauche pour réessayer)</div>` : ""}
+
     <div class="hero-card">
       <div style="font-weight:700;font-size:15px">Pâtisserie sur commande en Ardèche</div>
       <div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4">
-        Retrait au labo ou livraison locale · Paiement CB, Apple/Google Pay, PayPal ou virement.
+        Retrait au labo ou livraison locale · Virement bancaire, PayPal, CB ou Apple/Google Pay.
       </div>
     </div>
 
@@ -539,7 +573,7 @@ function renderCatalogue() {
       ${cats.map(c => `<button class="btn ${ui.cat === c ? 'active' : ''}" onclick="ui.cat='${c}';render()">${c}</button>`).join("")}
     </div>
 
-    ${list.map(r => {
+    ${list.length ? list.map(r => {
       const p = getItemPricingForView(r, ui.shopFormat);
       const modeKey = r.id + "_" + (p.isWholeView ? "whole" : "indiv");
       const q = getPickedQty(modeKey);
@@ -586,7 +620,7 @@ function renderCatalogue() {
           </button>
         </div>
       `;
-    }).join("")}
+    }).join("") : `<div class="card" style="font-size:13px;color:var(--muted)">Aucune pâtisserie dans cette catégorie pour le moment.</div>`}
   `;
 }
 
@@ -594,10 +628,10 @@ function renderPanier() {
   const totalTtc = getCartTotal();
   const minDate = addDaysKey(todayKey(), 1);
   const payMethods = [
+    { id: "Virement bancaire", label: "🏦 Virement" },
     { id: "Carte bancaire", label: "💳 Carte bancaire" },
     { id: "Apple Pay / Google Pay", label: "📱 Apple / Google Pay" },
-    { id: "PayPal", label: "🅿️ PayPal" },
-    { id: "Virement bancaire", label: "🏦 Virement" }
+    { id: "PayPal", label: "🅿️ PayPal" }
   ];
 
   return `
@@ -682,15 +716,31 @@ function renderPanier() {
             </div>
           `).join("")}
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px">
-          ${shop.paymentMethod === "Virement bancaire"
-            ? "La commande sera enregistrée en attente de virement pour validation par l’atelier."
-            : "Règlement enregistré : votre commande remonte directement dans le planning de fabrication du labo."}
-        </div>
+
+        ${shop.paymentMethod === "Virement bancaire" ? `
+          <div class="bank-box">
+            <strong>Coordonnées de virement de l’atelier :</strong><br>
+            Bénéficiaire : <strong>${(shop.paymentConfig.holder || 'L’Atelier de Stella')}</strong><br>
+            IBAN : <strong>${(shop.paymentConfig.iban || 'Non renseigné — à saisir dans Mes commandes')}</strong><br>
+            BIC : <strong>${(shop.paymentConfig.bic || '—')}</strong>
+          </div>
+        ` : (shop.paymentMethod === "PayPal" ? `
+          <div class="bank-box">
+            <strong>Paiement PayPal :</strong><br>
+            Compte / lien : <strong>${(shop.paymentConfig.paypalUrlOrEmail || 'À renseigner dans Mes commandes')}</strong>
+          </div>
+        ` : `
+          <div class="bank-box">
+            <strong>Paiement ${shop.paymentMethod} :</strong><br>
+            ${shop.paymentConfig.cardPaymentUrl
+              ? `Lien sécurisé configuré : <strong>${shop.paymentConfig.cardPaymentUrl}</strong>`
+              : "Astuce : vous pouvez coller votre lien de paiement CB / Wallet (ex. Stripe Payment Link) dans l'onglet Mes commandes."}
+          </div>
+        `)}
       </div>
 
       <button class="btn btn-green" onclick="submitCustomerOrder()">
-        Valider et payer ${totalTtc.toFixed(2)} € TTC ✓
+        Valider la commande (${totalTtc.toFixed(2)} € TTC) ✓
       </button>
     ` : ""}
   `;
@@ -728,6 +778,29 @@ function renderCompte() {
           </button>
         </div>
       `}
+    </div>
+
+    <div class="card">
+      <strong style="font-size:14px">🏦 Coordonnées bancaires &amp; paiement (Virement / PayPal / CB)</strong>
+      <div style="display:grid;gap:8px;margin-top:8px;font-size:12px">
+        <label>Titulaire du compte
+          <input type="text" value="${(shop.paymentConfig.holder || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.holder=this.value;saveShopLocal()" />
+        </label>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+          <label>IBAN (pour recevoir les virements)
+            <input type="text" placeholder="FR76 ...." value="${(shop.paymentConfig.iban || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.iban=this.value;saveShopLocal()" />
+          </label>
+          <label>BIC
+            <input type="text" placeholder="BNPAFRPP" value="${(shop.paymentConfig.bic || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.bic=this.value;saveShopLocal()" />
+          </label>
+        </div>
+        <label>Compte ou lien PayPal (optionnel)
+          <input type="text" placeholder="https://paypal.me/... ou mail@exemple.fr" value="${(shop.paymentConfig.paypalUrlOrEmail || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.paypalUrlOrEmail=this.value;saveShopLocal()" />
+        </label>
+        <label>Lien paiement CB / Apple Pay / Google Pay (optionnel)
+          <input type="text" placeholder="https://buy.stripe.com/..." value="${(shop.paymentConfig.cardPaymentUrl || '').replace(/"/g, '&quot;')}" oninput="shop.paymentConfig.cardPaymentUrl=this.value;saveShopLocal()" />
+        </label>
+      </div>
     </div>
 
     <div class="card">
