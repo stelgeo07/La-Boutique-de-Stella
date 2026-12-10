@@ -6,26 +6,28 @@
   <title>L’Atelier de Stella — Boutique en ligne (Ardèche)</title>
   <style>
     :root {
-      --bg: #faf6f0;
+      --bg: #f8f3ec;
       --surface: #ffffff;
-      --surface-soft: #f3ece2;
-      --ink: #241914;
-      --muted: #6b5a50;
-      --primary: #8c4a27;
-      --primary-hover: #6f371b;
-      --accent: #c88a4b;
-      --ok: #236b43;
-      --ok-bg: #e7f5ed;
-      --warn: #8a5300;
-      --warn-bg: #fff4e0;
-      --err: #9e2a2b;
-      --err-bg: #fdecec;
-      --border: #e4d8c8;
+      --surface-soft: #f2e9dc;
+      --ink: #241812;
+      --muted: #6b584d;
+      --primary: #864523;
+      --primary-hover: #693317;
+      --accent: #c78846;
+      --border: #e2d4c2;
+      --ok: #1f683e;
+      --ok-bg: #e6f4ec;
+      --warn: #865000;
+      --warn-bg: #fff3dc;
+      --err: #992628;
+      --err-bg: #fdeaea;
       --radius: 14px;
-      --shadow: 0 8px 24px rgba(36, 25, 20, 0.06);
+      --shadow: 0 8px 24px rgba(36, 24, 18, 0.06);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -40,37 +42,36 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
     }
 
     .header-inner {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 15px 20px;
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: -0.01em;
+      font-size: 1.32rem;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 8px;
     }
 
     .pill {
@@ -79,17 +80,29 @@
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--ink);
-      border: 1px solid var(--border);
     }
 
-    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: #b7e2c9; }
-    .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: #f4d59a; }
+    .pill.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #b7e2c9;
+    }
 
-    button, input, select, textarea {
+    .pill.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #f2d396;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
       font: inherit;
     }
 
@@ -97,15 +110,17 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: 0.15s ease;
     }
 
-    .btn:hover { background: var(--surface-soft); }
+    .btn:hover {
+      background: var(--surface-soft);
+    }
 
     .btn-primary {
       background: var(--primary);
@@ -118,20 +133,25 @@
       border-color: var(--primary-hover);
     }
 
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
 
-    .container {
-      max-width: 1220px;
+    .main-grid {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 24px 20px 60px;
+      padding: 22px 20px 64px;
       display: grid;
       grid-template-columns: 1.65fr 1fr;
-      gap: 24px;
+      gap: 22px;
       align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .container { grid-template-columns: 1fr; }
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
@@ -140,11 +160,17 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .card h2, .card h3 {
+    .card h2,
+    .card h3 {
       margin-top: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
     }
 
     .filters {
@@ -154,21 +180,23 @@
       margin-bottom: 18px;
     }
 
-    .filters input, .filters select {
+    .filters input,
+    .filters select {
       padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #fff;
-      min-width: 180px;
+      min-width: 170px;
+      flex: 1;
     }
 
-    .grid-catalogue {
+    .catalogue-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
       gap: 16px;
     }
 
-    .product {
+    .product-card {
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
@@ -178,26 +206,27 @@
       justify-content: space-between;
     }
 
-    .product-img {
-      height: 150px;
-      background: linear-gradient(135deg, #efe2d0, #d8b48c);
+    .product-visual {
+      height: 148px;
+      background: linear-gradient(135deg, #efe1ce, #d9b388);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 1rem;
       padding: 12px;
       text-align: center;
+      font-weight: 700;
+      color: var(--primary);
       background-size: cover;
       background-position: center;
     }
 
-    .product-body { padding: 14px; }
+    .product-body {
+      padding: 14px;
+    }
 
     .cat-tag {
       display: inline-block;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -210,66 +239,72 @@
 
     .product-title {
       margin: 0 0 6px;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
     }
 
     .product-desc {
       margin: 0 0 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
-    .allergens {
-      font-size: 0.8rem;
+    .allergen-box {
+      font-size: 0.79rem;
       color: var(--warn);
       background: var(--warn-bg);
-      padding: 6px 8px;
       border-radius: 8px;
-      margin-bottom: 12px;
+      padding: 6px 8px;
+      margin-bottom: 11px;
     }
 
-    .format-row {
+    .selector-row {
       display: flex;
       gap: 8px;
       align-items: center;
       margin-bottom: 10px;
     }
 
-    .format-row select, .format-row input[type="number"] {
+    .selector-row select {
+      flex: 1;
       padding: 7px 9px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: #fff;
     }
 
-    .format-row input[type="number"] { width: 68px; }
+    .selector-row input[type="number"] {
+      width: 66px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
 
-    .price-line {
+    .price-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
     }
 
-    .price-strong {
+    .price-ttc {
       font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--ink);
+      font-size: 1.02rem;
     }
 
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .tab-btn.active {
       background: var(--primary);
-      color: #fff;
       border-color: var(--primary);
+      color: #fff;
     }
 
     .field {
@@ -278,14 +313,16 @@
 
     .field label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       margin-bottom: 4px;
     }
 
-    .field input, .field select, .field textarea {
+    .field input,
+    .field select,
+    .field textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: #fff;
@@ -298,49 +335,63 @@
     }
 
     @media (max-width: 600px) {
-      .two-cols { grid-template-columns: 1fr; }
+      .two-cols {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .cart-item {
+    .cart-line {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    .total-box {
+    .total-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
-      padding: 14px 0 6px;
+      padding-top: 12px;
     }
 
     .alert {
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.88rem;
       margin-top: 12px;
-    }
-
-    .alert.err { background: var(--err-bg); color: var(--err); border: 1px solid #f3b7b7; }
-    .alert.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #b7e2c9; }
-    .alert.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f4d59a; }
-
-    .order-card {
-      border: 1px solid var(--border);
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: var(--surface-soft);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
-    .muted { color: var(--muted); font-size: 0.86rem; }
+    .alert.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #b7e2c9;
+    }
+
+    .alert.err {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid #f2b6b7;
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f2d396;
+    }
+
+    .order-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
   </style>
 </head>
 <body>
@@ -348,21 +399,21 @@
     <div class="header-inner">
       <div class="brand">
         <h1>L’Atelier de Stella</h1>
-        <p>Pâtisserie sur commande en Ardèche — Retrait au labo ou livraison selon date</p>
+        <p>Boutique sur commande en Ardèche — Retrait au labo ou livraison selon date</p>
       </div>
       <div class="header-actions">
-        <span id="dbStatusPill" class="pill warn">Connexion Supabase…</span>
+        <span id="syncPill" class="pill warn">Initialisation…</span>
+        <button id="authHeaderBtn" class="btn btn-sm" type="button" onclick="switchTab('compte')">Connexion / Compte</button>
         <button class="btn btn-sm" type="button" onclick="refreshCatalogue()">Actualiser le catalogue</button>
-        <button class="btn btn-sm" type="button" onclick="switchRightTab('planning')">Planning Atelier</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="main-grid">
     <section>
       <div class="card">
         <h2>Catalogue des créations (Particuliers · TTC)</h2>
-        <p class="muted">Tarifs synchronisés avec la base partagée de l’atelier. Choisissez un gâteau entier, une part individuelle découpée ou une création individuelle selon les formats proposés.</p>
+        <p class="muted">Gâteaux synchronisés depuis l’application atelier : gâteaux entiers, parts individuelles découpées et créations individuelles.</p>
 
         <div class="filters">
           <input id="searchInput" type="search" placeholder="Rechercher un gâteau…" oninput="renderCatalogue()" />
@@ -378,30 +429,30 @@
           </select>
         </div>
 
-        <div id="catalogueGrid" class="grid-catalogue"></div>
+        <div id="catalogueGrid" class="catalogue-grid"></div>
       </div>
     </section>
 
     <aside>
       <div class="card">
         <div class="tabs">
-          <button id="tabCommandeBtn" class="btn btn-sm tab-btn active" type="button" onclick="switchRightTab('commande')">Panier & Commande</button>
-          <button id="tabCompteBtn" class="btn btn-sm tab-btn" type="button" onclick="switchRightTab('compte')">Compte Client</button>
-          <button id="tabPlanningBtn" class="btn btn-sm tab-btn" type="button" onclick="switchRightTab('planning')">Planning Atelier</button>
+          <button id="tabCommande" class="btn btn-sm tab-btn active" type="button" onclick="switchTab('commande')">Panier & Commande</button>
+          <button id="tabCompte" class="btn btn-sm tab-btn" type="button" onclick="switchTab('compte')">Compte Client</button>
+          <button id="tabPlanning" class="btn btn-sm tab-btn" type="button" onclick="switchTab('planning')">Planning Atelier</button>
         </div>
 
         <div id="panelCommande">
-          <h3>Votre panier</h3>
+          <h3>Panier</h3>
           <div id="cartList" class="muted">Votre panier est vide.</div>
-          <div class="total-box">
+          <div class="total-row">
             <span>Total TTC</span>
             <span id="cartTotal">0,00 €</span>
           </div>
 
           <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
 
-          <form id="orderForm" onsubmit="handleOrderSubmit(event)" novalidate>
-            <h3>Date & mode de remise</h3>
+          <form id="checkoutForm" onsubmit="submitOrder(event)" novalidate>
+            <h3>Date & mode de retrait</h3>
             <div class="two-cols">
               <div class="field">
                 <label for="dateSouhaitee">Date souhaitée *</label>
@@ -409,26 +460,26 @@
               </div>
               <div class="field">
                 <label for="modeRetrait">Retrait ou livraison *</label>
-                <select id="modeRetrait" onchange="toggleAddressField()">
+                <select id="modeRetrait" onchange="toggleDeliveryAddress()">
                   <option value="Retrait au labo (Ardèche)">Retrait au labo (Ardèche)</option>
                   <option value="Livraison selon date choisie">Livraison selon date choisie</option>
                 </select>
               </div>
             </div>
 
-            <div id="addressFieldWrap" class="field" style="display:none;">
+            <div id="deliveryAddressBox" class="field" style="display:none;">
               <label for="clientAdresse">Adresse de livraison en Ardèche *</label>
               <input id="clientAdresse" type="text" placeholder="Rue, code postal, commune" />
             </div>
 
-            <h3>Vos coordonnées obligatoires</h3>
+            <h3>Coordonnées obligatoires</h3>
             <div class="field">
               <label for="clientNom">Prénom et Nom *</label>
               <input id="clientNom" type="text" placeholder="Ex. Camille Martin" required />
             </div>
             <div class="two-cols">
               <div class="field">
-                <label for="clientTelephone">Téléphone *</label>
+                <label for="clientTelephone">Numéro de téléphone *</label>
                 <input id="clientTelephone" type="tel" placeholder="06 12 34 56 78" required />
               </div>
               <div class="field">
@@ -439,14 +490,14 @@
 
             <h3>Moyen de paiement</h3>
             <div class="field">
-              <label for="moyenPaiement">Choisir un règlement *</label>
-              <select id="moyenPaiement" onchange="updatePaymentHint()">
-                <option value="Carte bancaire">Carte bancaire (statut : Payé)</option>
-                <option value="Wallet mobile (Apple Pay / Google Pay)">Wallet mobile — Apple Pay / Google Pay (statut : Payé)</option>
-                <option value="PayPal">PayPal (statut : Payé)</option>
-                <option value="Virement bancaire">Virement bancaire (statut : En attente de virement)</option>
+              <label for="moyenPaiement">Choisir le règlement *</label>
+              <select id="moyenPaiement" onchange="updatePaymentStatusLabel()">
+                <option value="Carte bancaire">Carte bancaire</option>
+                <option value="Wallet mobile (Apple Pay / Google Pay)">Wallet mobile (Apple Pay / Google Pay)</option>
+                <option value="PayPal">PayPal</option>
+                <option value="Virement bancaire">Virement bancaire</option>
               </select>
-              <p id="paymentHint" class="muted" style="margin:6px 0 0;"></p>
+              <p id="paymentStatusLabel" class="muted" style="margin:6px 0 0;"></p>
             </div>
 
             <button class="btn btn-primary" style="width:100%;" type="submit">Valider la commande</button>
@@ -455,57 +506,52 @@
         </div>
 
         <div id="panelCompte" style="display:none;">
-          <h3>Compte client (E-mail & mot de passe)</h3>
-          <p class="muted">Enregistrez vos coordonnées par défaut pour préremplir vos prochaines commandes.</p>
-          <form onsubmit="handleAccountSave(event)">
+          <h3>Compte client</h3>
+          <p class="muted">Connectez-vous ou créez un profil avec e-mail et mot de passe pour préremplir vos coordonnées.</p>
+          <form onsubmit="saveClientAccount(event)">
             <div class="field">
-              <label for="accNom">Prénom et Nom</label>
-              <input id="accNom" type="text" placeholder="Camille Martin" />
+              <label for="accNom">Prénom et Nom *</label>
+              <input id="accNom" type="text" placeholder="Camille Martin" required />
             </div>
             <div class="field">
-              <label for="accTel">Téléphone</label>
-              <input id="accTel" type="tel" placeholder="06 12 34 56 78" />
+              <label for="accTel">Numéro de téléphone *</label>
+              <input id="accTel" type="tel" placeholder="06 12 34 56 78" required />
             </div>
             <div class="field">
               <label for="accEmail">Adresse e-mail *</label>
-              <input id="accEmail" type="email" required placeholder="client@exemple.fr" />
+              <input id="accEmail" type="email" placeholder="client@exemple.fr" required />
             </div>
             <div class="field">
               <label for="accPassword">Mot de passe *</label>
-              <input id="accPassword" type="password" required placeholder="••••••••" />
+              <input id="accPassword" type="password" placeholder="••••••••" required />
             </div>
-            <button class="btn btn-primary" type="submit">Enregistrer / Connexion</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Enregistrer / Se connecter</button>
+              <button class="btn" type="button" onclick="logoutClientAccount()">Déconnexion</button>
+            </div>
             <div id="accountFeedback"></div>
           </form>
         </div>
 
         <div id="panelPlanning" style="display:none;">
-          <h3>Remontée vers le planning atelier</h3>
-          <p class="muted">Commandes enregistrées avec date souhaitée, client, articles, montant TTC et statut de règlement.</p>
+          <h3>Planning journalier atelier</h3>
+          <p class="muted">Commandes remontées par date souhaitée avec coordonnées client, articles, montant TTC et statut de règlement.</p>
           <div class="field">
-            <label for="planningDateFilter">Filtrer par date souhaitée</label>
-            <input id="planningDateFilter" type="date" onchange="renderPlanning()" />
+            <label for="planningDate">Filtrer par date souhaitée</label>
+            <input id="planningDate" type="date" onchange="renderPlanningOrders()" />
           </div>
-          <button class="btn btn-sm" style="margin-bottom:12px;" type="button" onclick="loadOrdersFromSupabase()">Synchroniser les commandes</button>
+          <button class="btn btn-sm" style="margin-bottom:12px;" type="button" onclick="loadPlanningOrders()">Rafraîchir les commandes</button>
           <div id="planningList"></div>
         </div>
       </div>
     </aside>
   </main>
 
+  <script src="./stella-sync.js"></script>
   <script>
-    const SUPABASE_CONFIG = {
-      url: "https://jzzdfbuxvdjhnuylnqwg.supabase.co",
-      anonKey: "sb_publishable_i5dcreoGPMs9N-hqH7IyHg_At8uX1WK",
-      tables: {
-        recettes: "recettes_catalogue",
-        commandes: "commandes_atelier"
-      }
-    };
-
-    const FALLBACK_RECIPES = [
+    const FALLBACK_CATALOG = [
       {
-        id: "rec-chataigne-ardeche",
+        id: "chataignier-ardeche",
         nom: "Châtaignier d’Ardèche",
         categorie: "Gâteaux entiers & parts",
         description: "Biscuit moelleux, crème de marrons d’Ardèche et éclats de chocolat noir.",
@@ -519,10 +565,10 @@
         prixIndividuel: null
       },
       {
-        id: "rec-tartelette-myrtille",
+        id: "tartelette-myrtille",
         nom: "Tartelette Myrtille des Monts",
         categorie: "Créations individuelles",
-        description: "Pâte sucrée pur beurre, crème d’amande et myrtilles fraîches de saison.",
+        description: "Pâte sucrée pur beurre, crème d’amande et myrtilles fraîches.",
         allergenes: ["Gluten", "Œufs", "Lait", "Fruits à coque"],
         imageUrl: "",
         disponibleEntier: false,
@@ -534,152 +580,162 @@
       }
     ];
 
-    let recipes = [...FALLBACK_RECIPES];
+    let catalogItems = [...FALLBACK_CATALOG];
     let cart = [];
-    let orders = [];
+    let planningOrders = [];
 
-    function formatEur(val) {
-      return Number(val || 0).toLocaleString("fr-FR", {
+    function formatPrice(value) {
+      return Number(value || 0).toLocaleString("fr-FR", {
         style: "currency",
         currency: "EUR"
       });
     }
 
-    function setDbStatus(ok, text) {
-      const pill = document.getElementById("dbStatusPill");
-      pill.className = "pill " + (ok ? "ok" : "warn");
-      pill.textContent = text;
-    }
-
-    function getHeaders() {
-      return {
-        apikey: SUPABASE_CONFIG.anonKey,
-        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
-        "Content-Type": "application/json"
-      };
-    }
-
-    async function refreshCatalogue() {
-      try {
-        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tables.recettes}?select=*&order=nom.asc`;
-        const res = await fetch(endpoint, { headers: getHeaders() });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-
-        if (Array.isArray(rows) && rows.length > 0) {
-          recipes = rows.map((r) => ({
-            id: r.id,
-            nom: r.nom,
-            categorie: r.categorie || "Pâtisserie",
-            description: r.description || "",
-            allergenes: Array.isArray(r.allergenes) ? r.allergenes : [],
-            imageUrl: r.image_url || "",
-            disponibleEntier: Boolean(r.disponible_entier),
-            disponiblePart: Boolean(r.disponible_part),
-            disponibleIndividuel: Boolean(r.disponible_individuel),
-            prixEntier: r.prix_entier != null ? Number(r.prix_entier) : null,
-            prixPart: r.prix_part != null ? Number(r.prix_part) : null,
-            prixIndividuel: r.prix_individuel != null ? Number(r.prix_individuel) : null
-          }));
-        } else {
-          recipes = [...FALLBACK_RECIPES];
-        }
-        setDbStatus(true, "Supabase connecté");
-      } catch (err) {
-        console.warn("Repli catalogue local :", err);
-        recipes = [...FALLBACK_RECIPES];
-        setDbStatus(false, "Mode local (repli)");
-      }
-
-      populateCategories();
-      renderCatalogue();
-    }
-
-    function populateCategories() {
-      const select = document.getElementById("categoryFilter");
-      const current = select.value;
-      const cats = [...new Set(recipes.map((r) => r.categorie).filter(Boolean))];
-      select.innerHTML = `<option value="">Toutes les catégories</option>` +
-        cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      if (cats.includes(current)) select.value = current;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
+    function escapeHtml(text) {
+      return String(text || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function getFormatOptions(recipe) {
-      const opts = [];
-      if (recipe.disponibleEntier && recipe.prixEntier != null) {
-        opts.push({ key: "entier", label: "Gâteau entier", price: Number(recipe.prixEntier) });
+    function setSyncPill(connected, label) {
+      const pill = document.getElementById("syncPill");
+      pill.className = "pill " + (connected ? "ok" : "warn");
+      pill.textContent = label;
+    }
+
+    function normalizeForShop(raw) {
+      const n = typeof window.stellaNormaliserRecette === "function"
+        ? window.stellaNormaliserRecette(raw)
+        : raw;
+
+      const prixEntier = n.prix_entier ?? n.prixEntier ?? null;
+      const prixPart = n.prix_part ?? n.prixPart ?? null;
+      const prixIndividuel = n.prix_individuel ?? n.prixIndividuel ?? null;
+
+      return {
+        id: String(n.id || n.nom || "").trim(),
+        nom: n.nom || "Création sans nom",
+        categorie: n.categorie || "Pâtisserie",
+        description: n.description || "",
+        allergenes: Array.isArray(n.allergenes) ? n.allergenes : [],
+        imageUrl: n.image_url || n.imageUrl || "",
+        disponibleEntier: Boolean((n.disponible_entier ?? n.disponibleEntier) && prixEntier != null),
+        disponiblePart: Boolean((n.disponible_part ?? n.disponiblePart) && prixPart != null),
+        disponibleIndividuel: Boolean((n.disponible_individuel ?? n.disponibleIndividuel) && prixIndividuel != null),
+        prixEntier: prixEntier != null ? Number(prixEntier) : null,
+        prixPart: prixPart != null ? Number(prixPart) : null,
+        prixIndividuel: prixIndividuel != null ? Number(prixIndividuel) : null
+      };
+    }
+
+    async function refreshCatalogue() {
+      try {
+        if (typeof window.stellaLireRecettes !== "function") {
+          throw new Error("stella-sync.js indisponible");
+        }
+        const rows = await window.stellaLireRecettes();
+        if (Array.isArray(rows) && rows.length > 0) {
+          catalogItems = rows.map(normalizeForShop);
+        } else {
+          catalogItems = [...FALLBACK_CATALOG];
+        }
+        setSyncPill(true, "Atelier relié (Supabase)");
+      } catch (err) {
+        console.warn("Repli catalogue local :", err);
+        catalogItems = [...FALLBACK_CATALOG];
+        setSyncPill(false, "Mode local (repli)");
       }
-      if (recipe.disponiblePart && recipe.prixPart != null) {
-        opts.push({ key: "part_individuelle", label: "Part individuelle découpée", price: Number(recipe.prixPart) });
+
+      populateCategoryFilter();
+      renderCatalogue();
+    }
+
+    function populateCategoryFilter() {
+      const select = document.getElementById("categoryFilter");
+      const currentValue = select.value;
+      const categories = [...new Set(catalogItems.map((item) => item.categorie).filter(Boolean))];
+      select.innerHTML = `<option value="">Toutes les catégories</option>` +
+        categories.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
+      if (categories.includes(currentValue)) {
+        select.value = currentValue;
       }
-      if (recipe.disponibleIndividuel && recipe.prixIndividuel != null) {
-        opts.push({ key: "individuel", label: "Individuel", price: Number(recipe.prixIndividuel) });
+    }
+
+    function getAvailableFormats(item) {
+      const formats = [];
+      if (item.disponibleEntier && item.prixEntier != null) {
+        formats.push({ key: "entier", label: "Gâteau entier", price: item.prixEntier });
       }
-      if (!opts.length) {
-        opts.push({ key: "individuel", label: "Sur commande", price: Number(recipe.prixEntier || recipe.prixPart || recipe.prixIndividuel || 12) });
+      if (item.disponiblePart && item.prixPart != null) {
+        formats.push({ key: "part_individuelle", label: "Part individuelle découpée", price: item.prixPart });
       }
-      return opts;
+      if (item.disponibleIndividuel && item.prixIndividuel != null) {
+        formats.push({ key: "individuel", label: "Individuel", price: item.prixIndividuel });
+      }
+      if (!formats.length) {
+        const fallbackPrice = item.prixEntier ?? item.prixPart ?? item.prixIndividuel ?? 12;
+        formats.push({ key: "individuel", label: "Sur commande", price: Number(fallbackPrice) });
+      }
+      return formats;
     }
 
     function renderCatalogue() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const category = document.getElementById("categoryFilter").value;
       const excludedAllergen = document.getElementById("allergenFilter").value;
 
-      const filtered = recipes.filter((r) => {
-        const matchText = !q ||
-          r.nom.toLowerCase().includes(q) ||
-          (r.description || "").toLowerCase().includes(q);
-        const matchCat = !cat || r.categorie === cat;
-        const matchAllergen = !excludedAllergen ||
-          !(r.allergenes || []).some((a) => a.toLowerCase().includes(excludedAllergen.toLowerCase()));
-        return matchText && matchCat && matchAllergen;
+      const filtered = catalogItems.filter((item) => {
+        const matchesSearch = !search ||
+          item.nom.toLowerCase().includes(search) ||
+          item.description.toLowerCase().includes(search);
+        const matchesCategory = !category || item.categorie === category;
+        const matchesAllergen = !excludedAllergen ||
+          !item.allergenes.some((a) => a.toLowerCase().includes(excludedAllergen.toLowerCase()));
+        return matchesSearch && matchesCategory && matchesAllergen;
       });
 
       const grid = document.getElementById("catalogueGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<p class="muted">Aucune création ne correspond à ces filtres.</p>`;
+        grid.innerHTML = `<p class="muted">Aucune création ne correspond aux filtres sélectionnés.</p>`;
         return;
       }
 
-      grid.innerHTML = filtered.map((r) => {
-        const opts = getFormatOptions(r);
-        const firstPrice = opts[0].price;
-        const bgStyle = r.imageUrl
-          ? `background-image:url('${escapeHtml(r.imageUrl)}');color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65);`
+      grid.innerHTML = filtered.map((item) => {
+        const formats = getAvailableFormats(item);
+        const firstPrice = formats[0].price;
+        const visualStyle = item.imageUrl
+          ? `background-image:url('${escapeHtml(item.imageUrl)}');color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65);`
           : "";
-        const allergText = r.allergenes && r.allergenes.length
-          ? `Allergènes : ${r.allergenes.join(", ")}`
+        const allergenText = item.allergenes.length
+          ? `Allergènes : ${item.allergenes.join(", ")}`
           : "Allergènes : aucun signalé";
 
         return `
-          <article class="product" data-recipe-id="${escapeHtml(r.id)}">
+          <article class="product-card" data-id="${escapeHtml(item.id)}">
             <div>
-              <div class="product-img" style="${bgStyle}">${r.imageUrl ? "" : escapeHtml(r.nom)}</div>
+              <div class="product-visual" style="${visualStyle}">${item.imageUrl ? "" : escapeHtml(item.nom)}</div>
               <div class="product-body">
-                <span class="cat-tag">${escapeHtml(r.categorie)}</span>
-                <h3 class="product-title">${escapeHtml(r.nom)}</h3>
-                <p class="product-desc">${escapeHtml(r.description)}</p>
-                <div class="allergens">${escapeHtml(allergText)}</div>
+                <span class="cat-tag">${escapeHtml(item.categorie)}</span>
+                <h3 class="product-title">${escapeHtml(item.nom)}</h3>
+                <p class="product-desc">${escapeHtml(item.description)}</p>
+                <div class="allergen-box">${escapeHtml(allergenText)}</div>
 
-                <div class="format-row">
-                  <select class="fmt-select" onchange="onFormatChange(this)">
-                    ${opts.map((o) => `<option value="${o.key}" data-price="${o.price}" data-label="${escapeHtml(o.label)}">${escapeHtml(o.label)} (${formatEur(o.price)})</option>`).join("")}
+                <div class="selector-row">
+                  <select class="format-select" onchange="updateCardPrice(this)">
+                    ${formats.map((f) => `
+                      <option value="${f.key}" data-label="${escapeHtml(f.label)}" data-price="${f.price}">
+                        ${escapeHtml(f.label)} (${formatPrice(f.price)})
+                      </option>
+                    `).join("")}
                   </select>
                   <input class="qty-input" type="number" min="1" max="50" value="1" />
                 </div>
 
-                <div class="price-line">
-                  <span class="price-strong unit-price-display">${formatEur(firstPrice)} TTC</span>
-                  <button class="btn btn-primary btn-sm" type="button" onclick="addToCart('${escapeHtml(r.id)}')">Ajouter</button>
+                <div class="price-row">
+                  <span class="price-ttc card-unit-price">${formatPrice(firstPrice)} TTC</span>
+                  <button class="btn btn-primary btn-sm" type="button" onclick="addItemToCart('${escapeHtml(item.id)}')">Ajouter</button>
                 </div>
               </div>
             </div>
@@ -688,30 +744,30 @@
       }).join("");
     }
 
-    function onFormatChange(selectEl) {
-      const card = selectEl.closest(".product");
+    function updateCardPrice(selectEl) {
+      const card = selectEl.closest(".product-card");
       const price = Number(selectEl.selectedOptions[0].dataset.price || 0);
-      card.querySelector(".unit-price-display").textContent = `${formatEur(price)} TTC`;
+      card.querySelector(".card-unit-price").textContent = `${formatPrice(price)} TTC`;
     }
 
-    function addToCart(recipeId) {
-      const recipe = recipes.find((r) => r.id === recipeId);
-      const card = document.querySelector(`.product[data-recipe-id="${CSS.escape(recipeId)}"]`);
-      if (!recipe || !card) return;
+    function addItemToCart(itemId) {
+      const item = catalogItems.find((x) => x.id === itemId);
+      const card = document.querySelector(`.product-card[data-id="${CSS.escape(itemId)}"]`);
+      if (!item || !card) return;
 
-      const sel = card.querySelector(".fmt-select").selectedOptions[0];
-      const formatKey = sel.value;
-      const formatLabel = sel.dataset.label;
-      const unitPrice = Number(sel.dataset.price || 0);
+      const opt = card.querySelector(".format-select").selectedOptions[0];
+      const formatKey = opt.value;
+      const formatLabel = opt.dataset.label;
+      const unitPrice = Number(opt.dataset.price || 0);
       const qty = Math.max(1, parseInt(card.querySelector(".qty-input").value, 10) || 1);
 
-      const existing = cart.find((item) => item.recipeId === recipe.id && item.formatKey === formatKey);
+      const existing = cart.find((line) => line.recipeId === item.id && line.formatKey === formatKey);
       if (existing) {
         existing.quantite += qty;
       } else {
         cart.push({
-          recipeId: recipe.id,
-          nom: recipe.nom,
+          recipeId: item.id,
+          nom: item.nom,
           formatKey,
           formatLabel,
           quantite: qty,
@@ -721,10 +777,12 @@
       renderCart();
     }
 
-    function updateCartQty(index, delta) {
+    function changeCartQty(index, delta) {
       if (!cart[index]) return;
       cart[index].quantite += delta;
-      if (cart[index].quantite <= 0) cart.splice(index, 1);
+      if (cart[index].quantite <= 0) {
+        cart.splice(index, 1);
+      }
       renderCart();
     }
 
@@ -734,52 +792,52 @@
 
       if (!cart.length) {
         list.innerHTML = `<p class="muted" style="margin:0;">Votre panier est vide.</p>`;
-        totalEl.textContent = formatEur(0);
+        totalEl.textContent = formatPrice(0);
         return;
       }
 
       let total = 0;
-      list.innerHTML = cart.map((item, idx) => {
-        const lineTotal = item.quantite * item.prixUnitaireTTC;
+      list.innerHTML = cart.map((line, idx) => {
+        const lineTotal = line.quantite * line.prixUnitaireTTC;
         total += lineTotal;
         return `
-          <div class="cart-item">
+          <div class="cart-line">
             <div>
-              <strong>${escapeHtml(item.nom)}</strong><br/>
-              <span class="muted">${escapeHtml(item.formatLabel)} · ${formatEur(item.prixUnitaireTTC)} TTC</span>
+              <strong>${escapeHtml(line.nom)}</strong><br/>
+              <span class="muted">${escapeHtml(line.formatLabel)} · ${formatPrice(line.prixUnitaireTTC)} TTC</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <button class="btn btn-sm" type="button" onclick="updateCartQty(${idx}, -1)">-</button>
-              <strong>${item.quantite}</strong>
-              <button class="btn btn-sm" type="button" onclick="updateCartQty(${idx}, 1)">+</button>
-              <span style="min-width:68px;text-align:right;font-weight:700;">${formatEur(lineTotal)}</span>
+              <button class="btn btn-sm" type="button" onclick="changeCartQty(${idx}, -1)">-</button>
+              <strong>${line.quantite}</strong>
+              <button class="btn btn-sm" type="button" onclick="changeCartQty(${idx}, 1)">+</button>
+              <span style="min-width:68px;text-align:right;font-weight:700;">${formatPrice(lineTotal)}</span>
             </div>
           </div>
         `;
       }).join("");
 
-      totalEl.textContent = formatEur(total);
+      totalEl.textContent = formatPrice(total);
     }
 
-    function toggleAddressField() {
+    function toggleDeliveryAddress() {
       const mode = document.getElementById("modeRetrait").value;
-      document.getElementById("addressFieldWrap").style.display =
-        mode.includes("Livraison") ? "block" : "none";
+      document.getElementById("deliveryAddressBox").style.display =
+        mode.toLowerCase().includes("livraison") ? "block" : "none";
     }
 
-    function getPaymentStatus(moyenPaiement) {
-      return moyenPaiement === "Virement bancaire" ? "En attente de virement" : "Payé";
+    function getPaymentStatus(method) {
+      return method === "Virement bancaire" ? "En attente de virement" : "Payé";
     }
 
-    function updatePaymentHint() {
-      const mode = document.getElementById("moyenPaiement").value;
-      const status = getPaymentStatus(mode);
-      document.getElementById("paymentHint").textContent = `Statut enregistré à la commande : ${status}.`;
+    function updatePaymentStatusLabel() {
+      const method = document.getElementById("moyenPaiement").value;
+      document.getElementById("paymentStatusLabel").textContent =
+        `Statut enregistré : ${getPaymentStatus(method)}.`;
     }
 
-    async function handleOrderSubmit(e) {
-      e.preventDefault();
-      const fb = document.getElementById("orderFeedback");
+    async function submitOrder(event) {
+      event.preventDefault();
+      const feedback = document.getElementById("orderFeedback");
 
       const dateSouhaitee = document.getElementById("dateSouhaitee").value;
       const modeRetrait = document.getElementById("modeRetrait").value;
@@ -795,33 +853,33 @@
       if (!clientNom) errors.push("Renseignez votre prénom et nom.");
       if (!clientTelephone) errors.push("Renseignez votre numéro de téléphone.");
       if (!clientEmail || !clientEmail.includes("@")) errors.push("Renseignez une adresse e-mail valide.");
-      if (modeRetrait.includes("Livraison") && !clientAdresse) {
+      if (modeRetrait.toLowerCase().includes("livraison") && !clientAdresse) {
         errors.push("Renseignez l’adresse de livraison en Ardèche.");
       }
 
       if (errors.length) {
-        fb.innerHTML = `<div class="alert err">${errors.map(escapeHtml).join("<br/>")}</div>`;
+        feedback.innerHTML = `<div class="alert err">${errors.map(escapeHtml).join("<br/>")}</div>`;
         return;
       }
 
-      const montantTTC = cart.reduce((sum, i) => sum + i.quantite * i.prixUnitaireTTC, 0);
+      const montantTTC = cart.reduce((sum, line) => sum + line.quantite * line.prixUnitaireTTC, 0);
       const statutReglement = getPaymentStatus(moyenPaiement);
 
-      const commandePayload = {
+      const commande = {
         id: `CMD-${Date.now()}`,
         date_souhaitee: dateSouhaitee,
         mode_retrait: modeRetrait,
         client_nom: clientNom,
         client_telephone: clientTelephone,
         client_email: clientEmail,
-        client_adresse: modeRetrait.includes("Livraison") ? clientAdresse : null,
-        articles: cart.map((i) => ({
-          recipeId: i.recipeId,
-          nom: i.nom,
-          format: i.formatKey,
-          formatLabel: i.formatLabel,
-          quantite: i.quantite,
-          prixUnitaireTTC: i.prixUnitaireTTC
+        client_adresse: modeRetrait.toLowerCase().includes("livraison") ? clientAdresse : null,
+        articles: cart.map((line) => ({
+          recipeId: line.recipeId,
+          nom: line.nom,
+          format: line.formatKey,
+          formatLabel: line.formatLabel,
+          quantite: line.quantite,
+          prixUnitaireTTC: line.prixUnitaireTTC
         })),
         montant_ttc: Number(montantTTC.toFixed(2)),
         moyen_paiement: moyenPaiement,
@@ -830,63 +888,61 @@
       };
 
       try {
-        const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tables.commandes}`, {
-          method: "POST",
-          headers: {
-            ...getHeaders(),
-            Prefer: "resolution=merge-duplicates,return=representation"
-          },
-          body: JSON.stringify(commandePayload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        orders.unshift(commandePayload);
+        if (typeof window.stellaCreerCommande !== "function") {
+          throw new Error("stellaCreerCommande indisponible dans stella-sync.js");
+        }
+        await window.stellaCreerCommande(commande);
+        planningOrders.unshift(commande);
         cart = [];
         renderCart();
-        renderPlanning();
-        fb.innerHTML = `<div class="alert ok">Commande <strong>${escapeHtml(commandePayload.id)}</strong> enregistrée pour le <strong>${escapeHtml(dateSouhaitee)}</strong> (statut : ${escapeHtml(statutReglement)}).</div>`;
+        renderPlanningOrders();
+        feedback.innerHTML = `
+          <div class="alert ok">
+            Commande <strong>${escapeHtml(commande.id)}</strong> enregistrée pour le <strong>${escapeHtml(dateSouhaitee)}</strong>
+            (${formatPrice(commande.montant_ttc)} · ${escapeHtml(statutReglement)}).
+          </div>
+        `;
       } catch (err) {
-        console.error(err);
-        fb.innerHTML = `<div class="alert err">Impossible d’enregistrer la commande sur Supabase (${escapeHtml(err.message)}).</div>`;
+        feedback.innerHTML = `<div class="alert err">Erreur enregistrement commande : ${escapeHtml(err.message)}</div>`;
       }
     }
 
-    async function loadOrdersFromSupabase() {
-      try {
-        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.tables.commandes}?select=*&order=date_souhaitee.asc,created_at.desc`;
-        const res = await fetch(endpoint, { headers: getHeaders() });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        orders = await res.json();
-        renderPlanning();
-      } catch (err) {
-        document.getElementById("planningList").innerHTML =
-          `<div class="alert err">Erreur chargement planning : ${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function renderPlanning() {
-      const filterDate = document.getElementById("planningDateFilter").value;
+    async function loadPlanningOrders() {
       const list = document.getElementById("planningList");
-      const items = orders.filter((o) => !filterDate || o.date_souhaitee === filterDate);
+      try {
+        if (typeof window.stellaLireCommandes !== "function") {
+          throw new Error("stellaLireCommandes indisponible");
+        }
+        planningOrders = await window.stellaLireCommandes("");
+        renderPlanningOrders();
+      } catch (err) {
+        list.innerHTML = `<div class="alert err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderPlanningOrders() {
+      const filterDate = document.getElementById("planningDate").value;
+      const list = document.getElementById("planningList");
+      const items = planningOrders.filter((o) => !filterDate || o.date_souhaitee === filterDate);
 
       if (!items.length) {
-        list.innerHTML = `<p class="muted">Aucune commande sur cette sélection.</p>`;
+        list.innerHTML = `<p class="muted">Aucune commande enregistrée pour cette date.</p>`;
         return;
       }
 
       list.innerHTML = items.map((o) => {
         const arts = Array.isArray(o.articles) ? o.articles : [];
-        const artsHtml = arts.map((a) =>
-          `<li>${escapeHtml(a.nom)} — ${escapeHtml(a.formatLabel || a.format || "")} × ${escapeHtml(a.quantite)} (${formatEur(a.prixUnitaireTTC)})</li>`
-        ).join("");
+        const artsHtml = arts.map((a) => `
+          <li>${escapeHtml(a.nom)} — ${escapeHtml(a.formatLabel || a.format || "")} × ${escapeHtml(a.quantite)} (${formatPrice(a.prixUnitaireTTC)})</li>
+        `).join("");
 
         return `
-          <div class="order-card">
+          <div class="order-item">
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <strong>${escapeHtml(o.date_souhaitee)} · ${escapeHtml(o.id)}</strong>
-              <strong>${formatEur(o.montant_ttc)}</strong>
+              <strong>${formatPrice(o.montant_ttc)}</strong>
             </div>
-            <div>${escapeHtml(o.client_nom)} · ${escapeHtml(o.client_telephone)} · ${escapeHtml(o.client_email)}</div>
+            <div><strong>Client :</strong> ${escapeHtml(o.client_nom)} · ${escapeHtml(o.client_telephone)} · ${escapeHtml(o.client_email)}</div>
             <div class="muted">${escapeHtml(o.mode_retrait)} · ${escapeHtml(o.moyen_paiement)} — <strong>${escapeHtml(o.statut_reglement)}</strong></div>
             <ul style="margin:6px 0 0;padding-left:18px;">${artsHtml}</ul>
           </div>
@@ -894,52 +950,82 @@
       }).join("");
     }
 
-    function handleAccountSave(e) {
-      e.preventDefault();
+    function saveClientAccount(event) {
+      event.preventDefault();
       const nom = document.getElementById("accNom").value.trim();
       const tel = document.getElementById("accTel").value.trim();
       const email = document.getElementById("accEmail").value.trim();
+      const password = document.getElementById("accPassword").value;
 
-      if (nom) document.getElementById("clientNom").value = nom;
-      if (tel) document.getElementById("clientTelephone").value = tel;
-      if (email) document.getElementById("clientEmail").value = email;
+      if (!nom || !tel || !email || !password) {
+        document.getElementById("accountFeedback").innerHTML =
+          `<div class="alert err">Merci de remplir tous les champs du compte client.</div>`;
+        return;
+      }
 
-      localStorage.setItem("stella_client_profile", JSON.stringify({ nom, tel, email }));
+      localStorage.setItem("stella_client_account", JSON.stringify({ nom, tel, email }));
+      applyClientProfile({ nom, tel, email });
       document.getElementById("accountFeedback").innerHTML =
-        `<div class="alert ok">Profil enregistré et reporté sur le formulaire de commande.</div>`;
+        `<div class="alert ok">Connecté en tant que <strong>${escapeHtml(nom)}</strong>. Vos coordonnées sont reportées sur la commande.</div>`;
     }
 
-    function switchRightTab(tab) {
-      document.getElementById("panelCommande").style.display = tab === "commande" ? "block" : "none";
-      document.getElementById("panelCompte").style.display = tab === "compte" ? "block" : "none";
-      document.getElementById("panelPlanning").style.display = tab === "planning" ? "block" : "none";
+    function logoutClientAccount() {
+      localStorage.removeItem("stella_client_account");
+      document.getElementById("accPassword").value = "";
+      document.getElementById("authHeaderBtn").textContent = "Connexion / Compte";
+      document.getElementById("accountFeedback").innerHTML =
+        `<div class="alert warn">Session locale déconnectée.</div>`;
+    }
 
-      document.getElementById("tabCommandeBtn").classList.toggle("active", tab === "commande");
-      document.getElementById("tabCompteBtn").classList.toggle("active", tab === "compte");
-      document.getElementById("tabPlanningBtn").classList.toggle("active", tab === "planning");
+    function applyClientProfile(profile) {
+      if (!profile) return;
+      if (profile.nom) {
+        document.getElementById("accNom").value = profile.nom;
+        document.getElementById("clientNom").value = profile.nom;
+      }
+      if (profile.tel) {
+        document.getElementById("accTel").value = profile.tel;
+        document.getElementById("clientTelephone").value = profile.tel;
+      }
+      if (profile.email) {
+        document.getElementById("accEmail").value = profile.email;
+        document.getElementById("clientEmail").value = profile.email;
+      }
+      if (profile.nom || profile.email) {
+        document.getElementById("authHeaderBtn").textContent = profile.nom || profile.email;
+      }
+    }
 
-      if (tab === "planning") loadOrdersFromSupabase();
+    function switchTab(tabName) {
+      document.getElementById("panelCommande").style.display = tabName === "commande" ? "block" : "none";
+      document.getElementById("panelCompte").style.display = tabName === "compte" ? "block" : "none";
+      document.getElementById("panelPlanning").style.display = tabName === "planning" ? "block" : "none";
+
+      document.getElementById("tabCommande").classList.toggle("active", tabName === "commande");
+      document.getElementById("tabCompte").classList.toggle("active", tabName === "compte");
+      document.getElementById("tabPlanning").classList.toggle("active", tabName === "planning");
+
+      if (tabName === "planning") {
+        loadPlanningOrders();
+      }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const savedProfile = localStorage.getItem("stella_client_profile");
-      if (savedProfile) {
-        try {
-          const p = JSON.parse(savedProfile);
-          if (p.nom) { document.getElementById("accNom").value = p.nom; document.getElementById("clientNom").value = p.nom; }
-          if (p.tel) { document.getElementById("accTel").value = p.tel; document.getElementById("clientTelephone").value = p.tel; }
-          if (p.email) { document.getElementById("accEmail").value = p.email; document.getElementById("clientEmail").value = p.email; }
-        } catch (_) {}
-      }
+      try {
+        const rawProfile = localStorage.getItem("stella_client_account");
+        if (rawProfile) {
+          applyClientProfile(JSON.parse(rawProfile));
+        }
+      } catch (_) {}
 
       const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("dateSouhaitee").min = today;
-      document.getElementById("dateSouhaitee").value = today;
+      const dateInput = document.getElementById("dateSouhaitee");
+      dateInput.min = today;
+      dateInput.value = today;
 
-      updatePaymentHint();
+      updatePaymentStatusLabel();
       renderCart();
       refreshCatalogue();
-      loadOrdersFromSupabase();
     });
   </script>
 </body>
