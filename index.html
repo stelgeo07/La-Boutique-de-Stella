@@ -201,9 +201,9 @@ function addDaysKey(baseKey, offsetDays) {
 }
 
 const FALLBACK_CATALOGUE = [
-  { id: "tarte-citron", name: "Tarte citron meringuée", category: "Tartes", format: "individuel", parts: 1, sell_by_slice: false, slice_markup_pct: 8, price_ttc: 3.60, whole_price_ttc: null, allergens: "Gluten (blé), Lait, Œufs", dlc_days: 2, photo_url: "", active: true },
-  { id: "flan-vanille", name: "Flan vanille feuilleté", category: "Classiques", format: "grand", parts: 8, sell_by_slice: true, slice_markup_pct: 8, price_ttc: 3.67, whole_price_ttc: 27.20, allergens: "Gluten (blé), Lait, Œufs", dlc_days: 3, photo_url: "", active: true },
-  { id: "paris-brest", name: "Paris-Brest praliné", category: "Classiques", format: "individuel", parts: 1, sell_by_slice: false, slice_markup_pct: 8, price_ttc: 3.90, whole_price_ttc: null, allergens: "Gluten (blé), Lait, Œufs, Fruits à coque (noisette)", dlc_days: 2, photo_url: "", active: true }
+  { id: "tarte-citron", nom: "Tarte citron meringuée", categorie: "Tartes", format: "individuel", parts: 1, vendre_part: false, majoration_part_pct: 8, prix_ttc: 3.60, prix_entier_ttc: null, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 2, photo_url: "", actif: true },
+  { id: "flan-vanille", nom: "Flan vanille feuilleté", categorie: "Classiques", format: "grand", parts: 8, vendre_part: true, majoration_part_pct: 8, prix_ttc: 3.67, prix_entier_ttc: 27.20, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 3, photo_url: "", actif: true },
+  { id: "paris-brest", nom: "Paris-Brest praliné", categorie: "Classiques", format: "individuel", parts: 1, vendre_part: false, majoration_part_pct: 8, prix_ttc: 3.90, prix_entier_ttc: null, allergenes: "Gluten (blé), Lait, Œufs, Fruits à coque (noisette)", dlc_jours: 2, photo_url: "", actif: true }
 ];
 
 const CAT_VISUALS = {
@@ -235,7 +235,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v5");
+    const raw = localStorage.getItem("stella_boutique_v6");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -282,7 +282,7 @@ function loadShopLocal() {
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v5", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v6", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
 }
 
@@ -303,10 +303,10 @@ async function syncCatalogueFromSupabase() {
     syncDetailError = error.message || "Erreur Supabase";
     if (badge) badge.textContent = "⚠️";
   } else if (Array.isArray(data) && data.length > 0) {
-    catalogueItems = data.filter(r => r.active !== false);
+    catalogueItems = data.filter(r => r.actif !== false);
     if (badge) badge.textContent = "✓";
   } else {
-    syncDetailError = "Table recettes_catalogue vide";
+    syncDetailError = "Table recettes_catalogue vide (ouvre L’Atelier de Stella et appuie sur 🔄)";
     if (badge) badge.textContent = "⚠️";
   }
   render();
@@ -316,16 +316,16 @@ function getVisibleCatalogueForFormat(fmt) {
   if (fmt === "grand") {
     return catalogueItems.filter(r => r.format === "grand");
   }
-  return catalogueItems.filter(r => r.format !== "grand" || !!r.sell_by_slice);
+  return catalogueItems.filter(r => r.format !== "grand" || !!r.vendre_part);
 }
 
 function getItemPricingForView(item, viewFmt = ui.shopFormat) {
   const isGrand = item.format === "grand";
   const isWholeView = isGrand && viewFmt === "grand";
   const parts = isGrand ? Math.max(1, Number(item.parts) || 8) : 1;
-  const indivPrice = Math.round((Number(item.price_ttc) || 0) * 100) / 100;
-  const wholePrice = item.whole_price_ttc !== null && item.whole_price_ttc !== undefined && Number(item.whole_price_ttc) > 0
-    ? Math.round(Number(item.whole_price_ttc) * 100) / 100
+  const indivPrice = Math.round((Number(item.prix_ttc) || 0) * 100) / 100;
+  const wholePrice = item.prix_entier_ttc !== null && item.prix_entier_ttc !== undefined && Number(item.prix_entier_ttc) > 0
+    ? Math.round(Number(item.prix_entier_ttc) * 100) / 100
     : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : indivPrice);
 
   return {
@@ -356,7 +356,7 @@ function addToCart(recipeId) {
     shop.cart.push({
       key,
       recipeId: item.id,
-      name: item.name,
+      name: item.nom,
       mode,
       labelMode: p.unitLabel,
       partsPerWhole: p.parts,
@@ -491,19 +491,19 @@ async function submitCustomerOrder() {
   if (sb) {
     const payload = {
       id: orderRef,
-      order_date: dateStr,
-      client_name: name,
-      client_phone: phone,
+      date_souhaitee: dateStr,
+      client_nom: name,
+      client_telephone: phone,
       client_email: email,
-      delivery_mode: shop.deliveryMode,
-      delivery_slot: shop.deliverySlot,
-      delivery_address: shop.deliveryAddress || "",
+      mode_retrait: shop.deliveryMode,
+      creneau: shop.deliverySlot,
+      adresse_livraison: shop.deliveryAddress || "",
       source: "Particulier",
-      payment_method: shop.paymentMethod,
-      billing_status: billingStatus,
-      paid: !isVirement,
+      moyen_paiement: shop.paymentMethod,
+      statut_facturation: billingStatus,
+      payee: !isVirement,
       total_ttc: totalTtc,
-      items: shop.cart
+      articles: shop.cart
     };
 
     const { error } = await sb.from("commandes_atelier").insert(payload);
@@ -543,15 +543,15 @@ function renderCatalogue() {
   const cats = ["Tous", "Tartes", "Entremets", "Classiques", "Secs", "Saisonnier"];
   const fmtList = getVisibleCatalogueForFormat(ui.shopFormat);
   const list = fmtList.filter(r => {
-    const okCat = ui.cat === "Tous" || r.category === ui.cat;
-    const okSearch = !ui.search.trim() || (r.name || "").toLowerCase().includes(ui.search.trim().toLowerCase());
+    const okCat = ui.cat === "Tous" || r.categorie === ui.cat;
+    const okSearch = !ui.search.trim() || (r.nom || "").toLowerCase().includes(ui.search.trim().toLowerCase());
     return okCat && okSearch;
   });
 
   const qtyChoices = [1, 2, 3, 4, 6, 8, 10, 12];
 
   return `
-    ${syncDetailError ? `<div class="alert-err">⚠️ Synchro Supabase : ${syncDetailError} (touche 🔄 en haut à gauche pour réessayer)</div>` : ""}
+    ${syncDetailError ? `<div class="alert-err">⚠️ Synchro Supabase : ${syncDetailError}</div>` : ""}
 
     <div class="hero-card">
       <div style="font-weight:700;font-size:15px">Pâtisserie sur commande en Ardèche</div>
@@ -578,18 +578,18 @@ function renderCatalogue() {
       const modeKey = r.id + "_" + (p.isWholeView ? "whole" : "indiv");
       const q = getPickedQty(modeKey);
       const lineTotal = p.unitTtc * q;
-      const ico = CAT_VISUALS[r.category] || "🧁";
+      const ico = CAT_VISUALS[r.categorie] || "🧁";
 
       return `
         <div class="card">
           <div class="pastry-banner">
             ${r.photo_url
-              ? `<img src="${r.photo_url.replace(/"/g, '&quot;')}" alt="${(r.name || '').replace(/"/g, '&quot;')}" />`
+              ? `<img src="${r.photo_url.replace(/"/g, '&quot;')}" alt="${(r.nom || '').replace(/"/g, '&quot;')}" />`
               : `<span class="pastry-emoji">${ico}</span>
                  <div style="text-align:right">
-                   <span class="pill">${r.category}</span>
+                   <span class="pill">${r.categorie}</span>
                    <div style="font-size:11px;color:var(--muted);margin-top:4px">
-                     ${p.isWholeView ? p.parts + ' parts' : (r.dlc_days ? 'Fraîcheur ' + r.dlc_days + 'j' : p.unitLabel)}
+                     ${p.isWholeView ? p.parts + ' parts' : (r.dlc_jours ? 'Fraîcheur ' + r.dlc_jours + 'j' : p.unitLabel)}
                    </div>
                  </div>`
             }
@@ -597,9 +597,9 @@ function renderCatalogue() {
 
           <div class="row-between" style="align-items:flex-start">
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700;font-size:16px">${r.name}</div>
+              <div style="font-weight:700;font-size:16px">${r.nom}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:3px">
-                ${p.unitLabel} · Allergènes : ${r.allergens ? r.allergens : "Aucun allergène majeur"}
+                ${p.unitLabel} · Allergènes : ${r.allergenes ? r.allergenes : "Aucun allergène majeur"}
               </div>
             </div>
             <div style="text-align:right;flex-shrink:0">
