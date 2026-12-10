@@ -26,11 +26,11 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--ink); padding-bottom: 94px;
+      background: var(--bg); color: var(--ink); padding-bottom: 92px;
     }
     header {
       background: var(--bg); border-bottom: 1px solid var(--border);
-      padding: 13px 82px 12px; text-align: center; position: sticky; top: 0; z-index: 20;
+      padding: 12px 78px 11px; text-align: center; position: sticky; top: 0; z-index: 20;
     }
     .brand-title {
       font-family: Georgia, "Times New Roman", serif; font-size: 15px;
@@ -38,14 +38,14 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     @media (min-width: 520px) {
-      header { padding: 15px 110px 13px; }
+      header { padding: 14px 110px 12px; }
       .brand-title { font-size: 19px; letter-spacing: 0.14em; }
     }
-    .brand-line { width: 96px; height: 1px; background: var(--gold); margin: 5px auto; }
+    .brand-line { width: 92px; height: 1px; background: var(--gold); margin: 4px auto; }
     .brand-sub { font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); font-weight: 600; white-space: nowrap; }
     .brand-sub span { color: var(--gold); margin: 0 4px; }
-    .top-left { position: absolute; left: 10px; top: 15px; display: flex; align-items: center; }
-    .top-actions { position: absolute; right: 10px; top: 15px; display: flex; gap: 5px; }
+    .top-left { position: absolute; left: 10px; top: 14px; display: flex; align-items: center; }
+    .top-actions { position: absolute; right: 10px; top: 14px; display: flex; gap: 5px; }
     .sync-badge {
       font-size: 10px; color: var(--muted); background: var(--gold-soft);
       padding: 4px 7px; border-radius: 9px; font-weight: 700;
@@ -57,43 +57,57 @@
       display: inline-flex; align-items: center; gap: 3px;
       box-shadow: 0 1px 3px rgba(36,24,18,0.05);
     }
-    main { max-width: 760px; margin: 0 auto; padding: 14px; }
-    .hero-card {
-      background: linear-gradient(135deg, #FFFDF8 0%, var(--gold-soft) 100%);
-      border: 1px solid #E2CE9F; border-radius: 15px; padding: 13px 15px; margin-bottom: 11px;
+    main { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
+    .compact-info {
+      background: var(--gold-soft); border: 1px solid #E2CE9F; border-radius: 12px;
+      padding: 9px 12px; margin-bottom: 10px; font-size: 11.5px; color: var(--ink);
+      line-height: 1.38;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 11px; box-shadow: 0 2px 6px rgba(36,24,18,0.03);
+      padding: 12px; margin-bottom: 11px; box-shadow: 0 2px 6px rgba(36,24,18,0.03);
     }
-    .pastry-banner {
-      height: 138px; border-radius: 11px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
-      background: linear-gradient(135deg, #FBF6EC 0%, #EFE2C6 100%);
-      border: 1px solid #E5D3B3; overflow: hidden;
+    .pastry-hero-photo {
+      width: 100%; height: 158px; border-radius: 11px; overflow: hidden;
+      margin-bottom: 10px; background: #EFE2C6; border: 1px solid #E5D3B3;
+      position: relative;
     }
-    .pastry-banner img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-    .pastry-emoji { font-size: 36px; line-height: 1; }
-    .tabs-sub { display: flex; gap: 6px; margin: 0 0 10px; }
-    .tabs-sub button {
-      flex: 1; padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer;
+    .pastry-hero-photo img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
-    .tabs-sub button.active {
+    .pastry-fallback-photo {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 4px;
+      background: linear-gradient(135deg, #FBF6EC 0%, #EAD7B0 100%);
+    }
+    .photo-badge-top {
+      position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; flex-wrap: wrap;
+    }
+    .photo-badge-right {
+      position: absolute; top: 8px; right: 8px;
+    }
+    .format-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
+    }
+    .format-switch button {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .format-switch button.active {
       background: var(--gold-soft); border-color: var(--gold); color: var(--ink);
     }
     .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .btn {
       border: 1px solid var(--border); background: var(--card); color: var(--ink);
-      padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
+      padding: 7px 11px; border-radius: 10px; font-weight: 600; font-size: 12.5px; cursor: pointer;
     }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
     .btn-primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
     .btn-gold { background: var(--gold); color: #FFF; border-color: var(--gold); }
     .btn-green { background: var(--green); color: #FFF; border-color: var(--green); width: 100%; padding: 13px; font-size: 15px; }
     .filters .btn.active { background: var(--ink); color: #FFF; }
     .pill {
-      display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 99px;
+      display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
       background: var(--gold-soft); color: var(--ink); font-weight: 600;
     }
     .pill-green { background: var(--green-soft); color: var(--green); }
@@ -107,10 +121,30 @@
       background: #FFFDF7; border: 1px solid var(--gold); border-radius: 10px;
       padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.5;
     }
-    .qty-row {
+    .action-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 10px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 10px; font-size: 12px;
+      margin-top: 10px;
+    }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px 6px;
+    }
+    .stepper button {
+      width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .stepper span { min-width: 22px; text-align: center; font-weight: 700; font-size: 13px; }
+    .allergen-note {
+      margin-top: 7px; padding: 7px 9px; border-radius: 8px;
+      background: var(--bg); border: 1px dashed var(--border);
+      font-size: 11px; color: var(--muted);
+    }
+    .reorder-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 6px;
+    }
+    .reorder-chip {
+      min-width: 175px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px; flex-shrink: 0;
     }
     input[type="number"], input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="date"], select, textarea {
       border: 1px solid var(--border); border-radius: 8px; padding: 8px 9px; font-size: 13px; width: 100%;
@@ -200,6 +234,60 @@ function addDaysKey(baseKey, offsetDays) {
   return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
 }
 
+function makeRichPastryPhoto(title, baseHex, creamHex, accentHex) {
+  const safe = String(title || "Pâtisserie").replace(/[<>&"]/g, "");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
+    <defs>
+      <linearGradient id="tableGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F7EFE0"/>
+        <stop offset="55%" stop-color="#EEDCB8"/>
+        <stop offset="100%" stop-color="#DFC493"/>
+      </linearGradient>
+      <radialGradient id="glaze" cx="42%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="${creamHex}" stop-opacity="0.95"/>
+        <stop offset="55%" stop-color="${baseHex}"/>
+        <stop offset="100%" stop-color="${accentHex}"/>
+      </radialGradient>
+    </defs>
+    <rect width="800" height="420" fill="url(#tableGrad)"/>
+    <ellipse cx="400" cy="285" rx="250" ry="54" fill="#241812" fill-opacity="0.14"/>
+    <ellipse cx="400" cy="264" rx="215" ry="42" fill="#FFFFFF" stroke="#E5D3B3" stroke-width="4"/>
+    <path d="M235 252 Q400 302 565 252 L542 178 Q400 222 258 178 Z" fill="url(#glaze)" stroke="#241812" stroke-opacity="0.15" stroke-width="2"/>
+    <ellipse cx="400" cy="178" rx="146" ry="34" fill="url(#glaze)" stroke="#FFFDF8" stroke-width="3"/>
+    <path d="M325 162 Q400 132 475 162 Q435 186 400 176 Q365 186 325 162 Z" fill="${creamHex}" fill-opacity="0.9"/>
+    <circle cx="445" cy="168" r="10" fill="${accentHex}" fill-opacity="0.65"/>
+    <rect x="24" y="352" width="752" height="44" rx="10" fill="#241812" fill-opacity="0.68"/>
+    <text x="44" y="381" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#FFFDF9">${safe}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+const RECIPE_PHOTOS_BY_ID = {
+  "tarte-citron": makeRichPastryPhoto("Tarte citron meringuée", "#F2C12E", "#FFFDF5", "#C88A14"),
+  "flan-vanille": makeRichPastryPhoto("Flan vanille feuilleté", "#E6B446", "#FFF8DC", "#A9711E"),
+  "paris-brest": makeRichPastryPhoto("Paris-Brest praliné", "#C98A42", "#F7E1BD", "#7D491B"),
+  "tarte-choco": makeRichPastryPhoto("Tarte chocolat intense", "#4A2311", "#8C4A27", "#261006"),
+  "tarte-fruits": makeRichPastryPhoto("Tarte fruits de saison", "#E0B462", "#FFF6E5", "#C92A42"),
+  "trois-choco": makeRichPastryPhoto("Entremet Trois Chocolats", "#5A2C16", "#F5DEC2", "#2B1207"),
+  "framboise-vanille": makeRichPastryPhoto("Entremet Framboise Vanille", "#C92445", "#FFF2F5", "#8E122B"),
+  "royal-choco": makeRichPastryPhoto("Royal Chocolat Praliné", "#7E4F2D", "#F4DFC4", "#4A2B15"),
+  "pavlova": makeRichPastryPhoto("Pavlova fruits rouges", "#F6EFE2", "#FFFFFF", "#C92A42"),
+  "financier-tigre": makeRichPastryPhoto("Financier tigré chocolat", "#C88E4B", "#FFF5E0", "#4A2311"),
+  "cookie": makeRichPastryPhoto("Cookie chocolat cœur fondant", "#BE7E3B", "#F6E2C4", "#3E1D0E"),
+  "brownie": makeRichPastryPhoto("Brownie chocolat pécan", "#3B1C0E", "#C88E4B", "#1F0D06"),
+  "galette-rois": makeRichPastryPhoto("Galette des rois frangipane", "#DDA444", "#FFF5D6", "#9E681B"),
+  "buche-noel": makeRichPastryPhoto("Bûchette Noël chocolat praliné", "#4A2311", "#F4DEC2", "#2E6F40")
+};
+
+const RECIPE_HIGHLIGHTS = {
+  "tarte-citron": { badge: "Best-seller", cls: "pill-green" },
+  "flan-vanille": { badge: "Coup de cœur", cls: "" },
+  "paris-brest": { badge: "Best-seller", cls: "pill-green" },
+  "tarte-fruits": { badge: "Saison", cls: "pill-amber" },
+  "galette-rois": { badge: "Saison", cls: "pill-amber" },
+  "buche-noel": { badge: "Saison", cls: "pill-amber" }
+};
+
 const FALLBACK_CATALOGUE = [
   { id: "tarte-citron", nom: "Tarte citron meringuée", categorie: "Tartes", format: "individuel", parts: 1, vendre_part: false, majoration_part_pct: 8, prix_ttc: 3.60, prix_entier_ttc: null, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 2, photo_url: "", actif: true },
   { id: "flan-vanille", nom: "Flan vanille feuilleté", categorie: "Classiques", format: "grand", parts: 8, vendre_part: true, majoration_part_pct: 8, prix_ttc: 3.67, prix_entier_ttc: 27.20, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 3, photo_url: "", actif: true },
@@ -223,6 +311,7 @@ let ui = {
   shopFormat: "individuel",
   cat: "Tous",
   search: "",
+  openAllergens: {},
   pickQty: {},
   errorMsg: "",
   successMsg: "",
@@ -235,7 +324,7 @@ let ui = {
 
 function loadShopLocal() {
   try {
-    const raw = localStorage.getItem("stella_boutique_v7");
+    const raw = localStorage.getItem("stella_boutique_v8");
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -282,8 +371,15 @@ function loadShopLocal() {
 }
 
 function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v7", JSON.stringify(shop)); } catch (e) {}
+  try { localStorage.setItem("stella_boutique_v8", JSON.stringify(shop)); } catch (e) {}
   updateNavBadges();
+}
+
+function resolveRecipePhoto(r) {
+  if (r.photo_url && String(r.photo_url).trim()) return String(r.photo_url).trim();
+  if (RECIPE_PHOTOS_BY_ID[r.id]) return RECIPE_PHOTOS_BY_ID[r.id];
+  const ico = CAT_VISUALS[r.categorie] || "🧁";
+  return makeRichPastryPhoto(r.nom || ico, "#E9C46A", "#FFF9EB", "#B88A2E");
 }
 
 async function syncCatalogueFromSupabase() {
@@ -341,13 +437,19 @@ function getPickedQty(key) {
   return Math.max(1, Number(ui.pickQty[key]) || 1);
 }
 
-function addToCart(recipeId) {
+function changePickedQty(key, delta) {
+  ui.pickQty[key] = Math.max(1, getPickedQty(key) + delta);
+  render();
+}
+
+function addToCart(recipeId, overrideMode = null, overrideQty = null) {
   const item = catalogueItems.find(x => x.id === recipeId);
   if (!item) return;
-  const p = getItemPricingForView(item, ui.shopFormat);
+  const viewMode = overrideMode === "whole" ? "grand" : (overrideMode === "indiv" ? "individuel" : ui.shopFormat);
+  const p = getItemPricingForView(item, viewMode);
   const mode = p.isWholeView ? "whole" : "indiv";
   const key = recipeId + "_" + mode;
-  const addQty = getPickedQty(key);
+  const addQty = overrideQty !== null ? Math.max(1, Number(overrideQty) || 1) : getPickedQty(key);
 
   const existing = shop.cart.find(c => c.key === key);
   if (existing) {
@@ -364,9 +466,23 @@ function addToCart(recipeId) {
       qty: addQty
     });
   }
-  ui.pickQty[key] = 1;
+  if (overrideQty === null) ui.pickQty[key] = 1;
   saveShopLocal();
   render();
+}
+
+function getFrequentItems() {
+  const counts = {};
+  (shop.myOrders || []).forEach(ord => {
+    (ord.items || []).forEach(it => {
+      const k = it.key || (it.recipeId + "_" + (it.mode || "indiv"));
+      if (!counts[k]) {
+        counts[k] = { ...it, key: k, totalOrdered: 0 };
+      }
+      counts[k].totalOrdered += Number(it.qty) || 1;
+    });
+  });
+  return Object.values(counts).sort((a, b) => b.totalOrdered - a.totalOrdered).slice(0, 6);
 }
 
 function updateCartQty(key, delta) {
@@ -547,24 +663,41 @@ function renderCatalogue() {
     return okCat && okSearch;
   });
 
-  const qtyChoices = [1, 2, 3, 4, 6, 8, 10, 12];
+  const freqItems = getFrequentItems();
 
   return `
     ${syncDetailError ? `<div class="alert-err">⚠️ Synchro Supabase : ${syncDetailError}</div>` : ""}
 
-    <div class="hero-card">
-      <div style="font-weight:700;font-size:15px">Pâtisserie sur commande en Ardèche</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4">
-        Retrait au labo ou livraison locale · Virement bancaire, PayPal, CB ou Apple/Google Pay.
-      </div>
+    <div class="compact-info">
+      <strong>📍 Ardèche</strong> · Retrait au labo ou livraison locale · Virement, PayPal, CB &amp; Apple/Google Pay.
     </div>
 
-    <div class="tabs-sub">
+    ${freqItems.length ? `
+      <div class="card" style="padding:10px 12px">
+        <div class="row-between">
+          <strong style="font-size:12.5px">⭐ Commander à nouveau</strong>
+          <span style="font-size:11px;color:var(--muted)">1 tap pour ajouter</span>
+        </div>
+        <div class="reorder-strip">
+          ${freqItems.map(it => `
+            <div class="reorder-chip">
+              <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">${it.labelMode || "Individuel"} · ${Number(it.unitTtc || 0).toFixed(2)} €</div>
+              <button class="btn btn-sm btn-gold" style="width:100%;margin-top:6px" onclick="addToCart('${it.recipeId}', '${it.mode || 'indiv'}', 1)">
+                + Recommander
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="format-switch">
       <button class="${ui.shopFormat === 'individuel' ? 'active' : ''}" onclick="ui.shopFormat='individuel';render()">🧁 Individuel / Part</button>
       <button class="${ui.shopFormat === 'grand' ? 'active' : ''}" onclick="ui.shopFormat='grand';render()">🎂 Gâteau entier</button>
     </div>
 
-    <div style="margin-bottom:8px">
+    <div style="margin-bottom:7px">
       <input type="text" placeholder="🔍 Rechercher une pâtisserie..." value="${ui.search.replace(/"/g, '&quot;')}" oninput="ui.search=this.value;render()" />
     </div>
 
@@ -577,29 +710,30 @@ function renderCatalogue() {
       const modeKey = r.id + "_" + (p.isWholeView ? "whole" : "indiv");
       const q = getPickedQty(modeKey);
       const lineTotal = p.unitTtc * q;
-      const ico = CAT_VISUALS[r.categorie] || "🧁";
+      const photoSrc = resolveRecipePhoto(r);
+      const hi = RECIPE_HIGHLIGHTS[r.id];
+      const shortBadge = p.isWholeView ? `${p.parts} parts` : (r.dlc_jours ? `Fraîcheur ${r.dlc_jours}j` : p.unitLabel);
+      const showAllergens = !!ui.openAllergens[r.id];
 
       return `
         <div class="card">
-          <div class="pastry-banner">
-            ${r.photo_url
-              ? `<img src="${r.photo_url.replace(/"/g, '&quot;')}" alt="${(r.nom || '').replace(/"/g, '&quot;')}" />`
-              : `<span class="pastry-emoji">${ico}</span>
-                 <div style="text-align:right">
-                   <span class="pill">${r.categorie}</span>
-                   <div style="font-size:11px;color:var(--muted);margin-top:4px">
-                     ${p.isWholeView ? p.parts + ' parts' : (r.dlc_jours ? 'Fraîcheur ' + r.dlc_jours + 'j' : p.unitLabel)}
-                   </div>
-                 </div>`
-            }
+          <div class="pastry-hero-photo">
+            <img src="${photoSrc.replace(/"/g, '&quot;')}" alt="${(r.nom || '').replace(/"/g, '&quot;')}" />
+            <div class="photo-badge-top">
+              <span class="pill">${r.categorie}</span>
+              ${hi ? `<span class="pill ${hi.cls}">${hi.badge}</span>` : ""}
+            </div>
+            <div class="photo-badge-right">
+              <span class="pill" style="background:rgba(255,255,255,0.92)">${shortBadge}</span>
+            </div>
           </div>
 
           <div class="row-between" style="align-items:flex-start">
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700;font-size:16px">${r.nom}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:3px">
-                ${p.unitLabel} · Allergènes : ${r.allergenes ? r.allergenes : "Aucun allergène majeur"}
-              </div>
+              <div style="font-weight:700;font-size:15.5px">${r.nom}</div>
+              <button class="btn btn-sm" style="margin-top:4px;padding:3px 7px;font-size:11px;color:var(--muted)" onclick="ui.openAllergens['${r.id}']=!ui.openAllergens['${r.id}'];render()">
+                ${showAllergens ? 'Masquer allergènes' : 'Allergènes'}
+              </button>
             </div>
             <div style="text-align:right;flex-shrink:0">
               <div style="font-size:18px;font-weight:700">${p.unitTtc.toFixed(2)} €</div>
@@ -607,16 +741,22 @@ function renderCatalogue() {
             </div>
           </div>
 
-          <div class="qty-row">
-            <span style="font-weight:700">Quantité :</span>
-            <select style="width:125px;padding:5px 8px" aria-label="Quantité" onchange="ui.pickQty['${modeKey}']=Number(this.value)||1;render()">
-              ${qtyChoices.map(n => `<option value="${n}" ${q === n ? 'selected' : ''}>${n} ${p.isWholeView ? (n > 1 ? 'gâteaux' : 'gâteau') : (n > 1 ? 'unités' : 'unité')}</option>`).join("")}
-            </select>
-          </div>
+          ${showAllergens ? `
+            <div class="allergen-note">
+              <strong>Allergènes :</strong> ${r.allergenes ? r.allergenes : "Aucun allergène majeur signalé"}
+            </div>
+          ` : ""}
 
-          <button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="addToCart('${r.id}')">
-            + Ajouter au panier (${lineTotal.toFixed(2)} € TTC)
-          </button>
+          <div class="action-bar">
+            <div class="stepper">
+              <button type="button" aria-label="Diminuer la quantité" onclick="changePickedQty('${modeKey}', -1)">−</button>
+              <span>${q}</span>
+              <button type="button" aria-label="Augmenter la quantité" onclick="changePickedQty('${modeKey}', 1)">+</button>
+            </div>
+            <button class="btn btn-gold" style="flex:1" onclick="addToCart('${r.id}')">
+              + Ajouter (${lineTotal.toFixed(2)} €)
+            </button>
+          </div>
         </div>
       `;
     }).join("") : `<div class="card" style="font-size:13px;color:var(--muted)">Aucune pâtisserie dans cette catégorie pour le moment.</div>`}
@@ -693,7 +833,7 @@ function renderPanier() {
           </label>
         </div>
         <div style="margin-top:8px;font-size:12px">
-          <label>Mode de remise
+          <label>Mode de remise (${shop.deliveryMode} · ${shop.deliverySlot})
             <select onchange="shop.deliveryMode=this.value;saveShopLocal();render()">
               <option ${shop.deliveryMode==='Retrait au labo (Ardèche)'?'selected':''}>Retrait au labo (Ardèche)</option>
               <option ${shop.deliveryMode==='Livraison locale Ardèche'?'selected':''}>Livraison locale Ardèche</option>
@@ -745,6 +885,7 @@ function renderPanier() {
 }
 
 function renderCompte() {
+  const freqItems = getFrequentItems();
   return `
     ${ui.successMsg ? `<div class="alert-ok">🎉 ${ui.successMsg}</div>` : ""}
     ${ui.errorMsg ? `<div class="alert-err">⚠️ ${ui.errorMsg}</div>` : ""}
@@ -777,6 +918,23 @@ function renderCompte() {
         </div>
       `}
     </div>
+
+    ${freqItems.length ? `
+      <div class="card">
+        <strong style="font-size:14px">⭐ Vos pâtisseries habituelles</strong>
+        <div class="reorder-strip">
+          ${freqItems.map(it => `
+            <div class="reorder-chip">
+              <div style="font-weight:700;font-size:12.5px">${it.name}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">Commandé ${it.totalOrdered}× · ${Number(it.unitTtc || 0).toFixed(2)} €</div>
+              <button class="btn btn-sm btn-gold" style="width:100%;margin-top:6px" onclick="addToCart('${it.recipeId}', '${it.mode || 'indiv'}', 1);setTab('panier')">
+                Recommander en 1 clic
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
 
     <div class="card">
       <strong style="font-size:14px">📦 Historique de mes commandes (${shop.myOrders.length})</strong>
