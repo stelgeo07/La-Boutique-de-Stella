@@ -2,962 +2,1759 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>L’Atelier de Stella — Boutique & Commande en ligne</title>
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L’ATELIER DE STELLA — Pâtisserie sur commande en Ardèche</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            card: '#FFFDF9',
+            espresso: '#231C18',
+            muted: '#6E5D52',
+            gold: '#9E7830',
+            goldDark: '#8A6623',
+            goldSoft: '#F4EDE0',
+            borderWarm: '#E8DEC8'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          boxShadow: {
+            artisanal: '0 8px 24px -6px rgba(35, 28, 24, 0.06), 0 2px 6px -1px rgba(158, 120, 48, 0.08)',
+            floating: '0 -4px 20px rgba(35, 28, 24, 0.07)'
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --bg: #FBF9F5;
-      --card: #FFFFFF;
-      --ink: #241812;
-      --muted: #6E5D53;
-      --gold: #B88A2E;
-      --gold-soft: #F6EFE0;
-      --green: #2E6F40;
-      --green-soft: #EBF5EE;
-      --amber: #B45309;
-      --amber-soft: #FEF3C7;
-      --red: #B91C1C;
-      --red-soft: #FEE2E2;
-      --border: #E8DFD3;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--ink); padding-bottom: 92px;
-    }
-    header {
-      background: var(--bg); border-bottom: 1px solid var(--border);
-      padding: 12px 78px 11px; text-align: center; position: sticky; top: 0; z-index: 20;
-    }
-    .brand-title {
-      font-family: Georgia, "Times New Roman", serif; font-size: 15px;
-      letter-spacing: 0.08em; font-weight: 600; color: var(--ink); margin: 0;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    @media (min-width: 520px) {
-      header { padding: 14px 110px 12px; }
-      .brand-title { font-size: 19px; letter-spacing: 0.14em; }
-    }
-    .brand-line { width: 92px; height: 1px; background: var(--gold); margin: 4px auto; }
-    .brand-sub { font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); font-weight: 600; white-space: nowrap; }
-    .brand-sub span { color: var(--gold); margin: 0 4px; }
-    .top-left { position: absolute; left: 10px; top: 14px; display: flex; align-items: center; }
-    .top-actions { position: absolute; right: 10px; top: 14px; display: flex; gap: 5px; }
-    .sync-badge {
-      font-size: 10px; color: var(--muted); background: var(--gold-soft);
-      padding: 4px 7px; border-radius: 9px; font-weight: 700;
-      cursor: pointer; border: 1px solid var(--border); line-height: 1.2;
-    }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--ink);
-      display: inline-flex; align-items: center; gap: 3px;
-      box-shadow: 0 1px 3px rgba(36,24,18,0.05);
-    }
-    main { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
-    .compact-info {
-      background: var(--gold-soft); border: 1px solid #E2CE9F; border-radius: 12px;
-      padding: 9px 12px; margin-bottom: 10px; font-size: 11.5px; color: var(--ink);
-      line-height: 1.38;
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-bottom: 11px; box-shadow: 0 2px 6px rgba(36,24,18,0.03);
-    }
-    .pastry-hero-photo {
-      width: 100%; height: 158px; border-radius: 11px; overflow: hidden;
-      margin-bottom: 10px; background: #EFE2C6; border: 1px solid #E5D3B3;
-      position: relative;
-    }
-    .pastry-hero-photo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .pastry-fallback-photo {
-      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-      flex-direction: column; gap: 4px;
-      background: linear-gradient(135deg, #FBF6EC 0%, #EAD7B0 100%);
-    }
-    .photo-badge-top {
-      position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; flex-wrap: wrap;
-    }
-    .photo-badge-right {
-      position: absolute; top: 8px; right: 8px;
-    }
-    .format-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
-    }
-    .format-switch button {
-      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--ink); font-weight: 700; font-size: 12.5px; cursor: pointer;
-    }
-    .format-switch button.active {
-      background: var(--gold-soft); border-color: var(--gold); color: var(--ink);
-    }
-    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--ink);
-      padding: 7px 11px; border-radius: 10px; font-weight: 600; font-size: 12.5px; cursor: pointer;
-    }
-    .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
-    .btn-primary { background: var(--ink); color: #FFF; border-color: var(--ink); }
-    .btn-gold { background: var(--gold); color: #FFF; border-color: var(--gold); }
-    .btn-green { background: var(--green); color: #FFF; border-color: var(--green); width: 100%; padding: 13px; font-size: 15px; }
-    .filters .btn.active { background: var(--ink); color: #FFF; }
-    .pill {
-      display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
-      background: var(--gold-soft); color: var(--ink); font-weight: 600;
-    }
-    .pill-green { background: var(--green-soft); color: var(--green); }
-    .pill-amber { background: var(--amber-soft); color: var(--amber); }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .soft-panel {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; margin-bottom: 10px;
-    }
-    .bank-box {
-      background: #FFFDF7; border: 1px solid var(--gold); border-radius: 10px;
-      padding: 10px; margin-top: 8px; font-size: 12px; line-height: 1.5;
-    }
-    .action-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 10px;
-    }
-    .stepper {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px 6px;
-    }
-    .stepper button {
-      width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .stepper span { min-width: 22px; text-align: center; font-weight: 700; font-size: 13px; }
-    .allergen-note {
-      margin-top: 7px; padding: 7px 9px; border-radius: 8px;
-      background: var(--bg); border: 1px dashed var(--border);
-      font-size: 11px; color: var(--muted);
-    }
-    .reorder-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 6px;
-    }
-    .reorder-chip {
-      min-width: 175px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 11px; padding: 8px 10px; flex-shrink: 0;
-    }
-    input[type="number"], input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="date"], select, textarea {
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px 9px; font-size: 13px; width: 100%;
-      background: var(--card); color: var(--ink); font-family: inherit;
-    }
-    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .pay-opt {
-      border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; text-align: center;
-      font-size: 12px; font-weight: 700; cursor: pointer; background: var(--card);
-    }
-    .pay-opt.active { border-color: var(--gold); background: var(--gold-soft); }
-    .alert-err {
-      background: var(--red-soft); border: 1px solid #FCA5A5; color: var(--red);
-      border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
-    }
-    .alert-ok {
-      background: var(--green-soft); border: 1px solid #86EFAC; color: var(--green);
-      border-radius: 12px; padding: 12px; font-size: 13px; margin-bottom: 12px;
-    }
-    nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-      border-top: 2px solid var(--border); box-shadow: 0 -3px 10px rgba(36,24,18,0.06);
-      display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 4px 10px; z-index: 30;
-    }
-    nav button {
-      background: none; border: none; color: var(--muted); font-size: 11px;
-      font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
-    }
-    nav button .nav-ico { font-size: 17px; }
-    nav button.active { color: var(--ink); }
-    nav button.active .nav-ico { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px; padding: 2px 10px; }
-    .badge-dot {
-      display: inline-block; background: var(--gold); color: #FFF; font-size: 10px;
-      padding: 1px 6px; border-radius: 99px; margin-left: 4px; font-weight: 700;
-    }
+    .animate-fade-up { animation: fadeSlideUp 0.24s ease-out forwards; }
   </style>
 </head>
-<body>
+<body class="bg-cream text-espresso font-sans antialiased selection:bg-gold/20 selection:text-espresso">
+  <div id="app" class="min-h-screen max-w-xl mx-auto bg-cream flex flex-col relative pb-24">
 
-<header>
-  <div class="top-left">
-    <button id="syncBadge" class="sync-badge" title="Actualiser depuis le catalogue" onclick="syncCatalogueFromSupabase()">🔄…</button>
-  </div>
-  <h1 class="brand-title">L’ATELIER DE STELLA</h1>
-  <div class="brand-line"></div>
-  <div class="brand-sub"><span>•</span>BOUTIQUE • ARDÈCHE<span>•</span></div>
-  <div class="top-actions">
-    <button class="icon-btn" onclick="setTab('compte')">👤 <span id="topAccountLabel">Compte</span></button>
-  </div>
-</header>
+    <!-- EN-TÊTE DE LA BOUTIQUE -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-borderWarm px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <button
+          id="syncBtn"
+          type="button"
+          aria-label="Synchroniser le catalogue"
+          class="h-10 px-2.5 rounded-full bg-card border border-borderWarm flex items-center gap-1 text-[11px] font-bold text-goldDark hover:bg-goldSoft transition active:scale-95 shrink-0"
+          title="Synchroniser avec Supabase"
+        >
+          <span id="syncIcon">🔄</span>
+          <span id="syncStatusText">Sync</span>
+        </button>
 
-<main id="app"></main>
-
-<nav aria-label="Navigation boutique">
-  <button id="nav-catalogue" class="active" onclick="setTab('catalogue')">
-    <span class="nav-ico">🧁</span>
-    <span>Pâtisseries</span>
-  </button>
-  <button id="nav-panier" onclick="setTab('panier')">
-    <span class="nav-ico">🛍️</span>
-    <span id="cartNavLabel">Panier</span>
-  </button>
-  <button id="nav-compte" onclick="setTab('compte')">
-    <span class="nav-ico">👤</span>
-    <span>Mes commandes</span>
-  </button>
-</nav>
-
-<script>
-const SUPABASE_URL = "https://jzzdfbuxvdjhnuylnqwg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_i5dcreoGPMs9N-hqH7IyHg_At8uX1WK";
-
-let sb = null;
-if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-function todayKey() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-
-function addDaysKey(baseKey, offsetDays) {
-  const parts = baseKey.split("-").map(Number);
-  const dt = new Date(parts[0], parts[1] - 1, parts[2] + offsetDays);
-  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-}
-
-function makeRichPastryPhoto(title, baseHex, creamHex, accentHex) {
-  const safe = String(title || "Pâtisserie").replace(/[<>&"]/g, "");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
-    <defs>
-      <linearGradient id="tableGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#F7EFE0"/>
-        <stop offset="55%" stop-color="#EEDCB8"/>
-        <stop offset="100%" stop-color="#DFC493"/>
-      </linearGradient>
-      <radialGradient id="glaze" cx="42%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="${creamHex}" stop-opacity="0.95"/>
-        <stop offset="55%" stop-color="${baseHex}"/>
-        <stop offset="100%" stop-color="${accentHex}"/>
-      </radialGradient>
-    </defs>
-    <rect width="800" height="420" fill="url(#tableGrad)"/>
-    <ellipse cx="400" cy="285" rx="250" ry="54" fill="#241812" fill-opacity="0.14"/>
-    <ellipse cx="400" cy="264" rx="215" ry="42" fill="#FFFFFF" stroke="#E5D3B3" stroke-width="4"/>
-    <path d="M235 252 Q400 302 565 252 L542 178 Q400 222 258 178 Z" fill="url(#glaze)" stroke="#241812" stroke-opacity="0.15" stroke-width="2"/>
-    <ellipse cx="400" cy="178" rx="146" ry="34" fill="url(#glaze)" stroke="#FFFDF8" stroke-width="3"/>
-    <path d="M325 162 Q400 132 475 162 Q435 186 400 176 Q365 186 325 162 Z" fill="${creamHex}" fill-opacity="0.9"/>
-    <circle cx="445" cy="168" r="10" fill="${accentHex}" fill-opacity="0.65"/>
-    <rect x="24" y="352" width="752" height="44" rx="10" fill="#241812" fill-opacity="0.68"/>
-    <text x="44" y="381" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#FFFDF9">${safe}</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-}
-
-const RECIPE_PHOTOS_BY_ID = {
-  "tarte-citron": makeRichPastryPhoto("Tarte citron meringuée", "#F2C12E", "#FFFDF5", "#C88A14"),
-  "flan-vanille": makeRichPastryPhoto("Flan vanille feuilleté", "#E6B446", "#FFF8DC", "#A9711E"),
-  "paris-brest": makeRichPastryPhoto("Paris-Brest praliné", "#C98A42", "#F7E1BD", "#7D491B"),
-  "tarte-choco": makeRichPastryPhoto("Tarte chocolat intense", "#4A2311", "#8C4A27", "#261006"),
-  "tarte-fruits": makeRichPastryPhoto("Tarte fruits de saison", "#E0B462", "#FFF6E5", "#C92A42"),
-  "trois-choco": makeRichPastryPhoto("Entremet Trois Chocolats", "#5A2C16", "#F5DEC2", "#2B1207"),
-  "framboise-vanille": makeRichPastryPhoto("Entremet Framboise Vanille", "#C92445", "#FFF2F5", "#8E122B"),
-  "royal-choco": makeRichPastryPhoto("Royal Chocolat Praliné", "#7E4F2D", "#F4DFC4", "#4A2B15"),
-  "pavlova": makeRichPastryPhoto("Pavlova fruits rouges", "#F6EFE2", "#FFFFFF", "#C92A42"),
-  "financier-tigre": makeRichPastryPhoto("Financier tigré chocolat", "#C88E4B", "#FFF5E0", "#4A2311"),
-  "cookie": makeRichPastryPhoto("Cookie chocolat cœur fondant", "#BE7E3B", "#F6E2C4", "#3E1D0E"),
-  "brownie": makeRichPastryPhoto("Brownie chocolat pécan", "#3B1C0E", "#C88E4B", "#1F0D06"),
-  "galette-rois": makeRichPastryPhoto("Galette des rois frangipane", "#DDA444", "#FFF5D6", "#9E681B"),
-  "buche-noel": makeRichPastryPhoto("Bûchette Noël chocolat praliné", "#4A2311", "#F4DEC2", "#2E6F40")
-};
-
-const RECIPE_HIGHLIGHTS = {
-  "tarte-citron": { badge: "Best-seller", cls: "pill-green" },
-  "flan-vanille": { badge: "Coup de cœur", cls: "" },
-  "paris-brest": { badge: "Best-seller", cls: "pill-green" },
-  "tarte-fruits": { badge: "Saison", cls: "pill-amber" },
-  "galette-rois": { badge: "Saison", cls: "pill-amber" },
-  "buche-noel": { badge: "Saison", cls: "pill-amber" }
-};
-
-const FALLBACK_CATALOGUE = [
-  { id: "tarte-citron", nom: "Tarte citron meringuée", categorie: "Tartes", format: "individuel", parts: 1, vendre_part: false, majoration_part_pct: 8, prix_ttc: 3.60, prix_entier_ttc: null, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 2, photo_url: "", actif: true },
-  { id: "flan-vanille", nom: "Flan vanille feuilleté", categorie: "Classiques", format: "grand", parts: 8, vendre_part: true, majoration_part_pct: 8, prix_ttc: 3.67, prix_entier_ttc: 27.20, allergenes: "Gluten (blé), Lait, Œufs", dlc_jours: 3, photo_url: "", actif: true },
-  { id: "paris-brest", nom: "Paris-Brest praliné", categorie: "Classiques", format: "individuel", parts: 1, vendre_part: false, majoration_part_pct: 8, prix_ttc: 3.90, prix_entier_ttc: null, allergenes: "Gluten (blé), Lait, Œufs, Fruits à coque (noisette)", dlc_jours: 2, photo_url: "", actif: true }
-];
-
-const CAT_VISUALS = {
-  "Tartes": "🥧",
-  "Entremets": "🎂",
-  "Classiques": "🍮",
-  "Secs": "🍪",
-  "Saisonnier": "🎄"
-};
-
-let catalogueItems = JSON.parse(JSON.stringify(FALLBACK_CATALOGUE));
-let syncDetailError = "";
-
-let shop = loadShopLocal();
-let ui = {
-  tab: "catalogue",
-  shopFormat: "individuel",
-  cat: "Tous",
-  search: "",
-  openAllergens: {},
-  pickQty: {},
-  errorMsg: "",
-  successMsg: "",
-  authMode: "login",
-  authEmail: "",
-  authPass: "",
-  authName: "",
-  authPhone: ""
-};
-
-function loadShopLocal() {
-  try {
-    const raw = localStorage.getItem("stella_boutique_v8");
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        cart: Array.isArray(p.cart) ? p.cart : [],
-        customer: { name: "", phone: "", email: "", ...(p.customer || {}) },
-        accounts: Array.isArray(p.accounts) ? p.accounts : [],
-        loggedEmail: p.loggedEmail || "",
-        deliveryDate: p.deliveryDate || addDaysKey(todayKey(), 1),
-        deliveryMode: p.deliveryMode || "Retrait au labo (Ardèche)",
-        deliverySlot: p.deliverySlot || "10h30 - 12h00",
-        deliveryAddress: p.deliveryAddress || "",
-        paymentMethod: p.paymentMethod || "Virement bancaire",
-        shopPaymentInfo: {
-          holder: "L’Atelier de Stella",
-          iban: "",
-          bic: "",
-          paypalUrlOrEmail: "",
-          cardPaymentUrl: "",
-          ...(p.shopPaymentInfo || {})
-        },
-        myOrders: Array.isArray(p.myOrders) ? p.myOrders : []
-      };
-    }
-  } catch (e) {}
-  return {
-    cart: [],
-    customer: { name: "", phone: "", email: "" },
-    accounts: [],
-    loggedEmail: "",
-    deliveryDate: addDaysKey(todayKey(), 1),
-    deliveryMode: "Retrait au labo (Ardèche)",
-    deliverySlot: "10h30 - 12h00",
-    deliveryAddress: "",
-    paymentMethod: "Virement bancaire",
-    shopPaymentInfo: {
-      holder: "L’Atelier de Stella",
-      iban: "",
-      bic: "",
-      paypalUrlOrEmail: "",
-      cardPaymentUrl: ""
-    },
-    myOrders: []
-  };
-}
-
-function saveShopLocal() {
-  try { localStorage.setItem("stella_boutique_v8", JSON.stringify(shop)); } catch (e) {}
-  updateNavBadges();
-}
-
-function resolveRecipePhoto(r) {
-  if (r.photo_url && String(r.photo_url).trim()) return String(r.photo_url).trim();
-  if (RECIPE_PHOTOS_BY_ID[r.id]) return RECIPE_PHOTOS_BY_ID[r.id];
-  const ico = CAT_VISUALS[r.categorie] || "🧁";
-  return makeRichPastryPhoto(r.nom || ico, "#E9C46A", "#FFF9EB", "#B88A2E");
-}
-
-async function syncCatalogueFromSupabase() {
-  const badge = document.getElementById("syncBadge");
-  syncDetailError = "";
-  if (!sb) {
-    if (badge) badge.textContent = "Loc";
-    render();
-    return;
-  }
-  if (badge) badge.textContent = "🔄…";
-  const { data, error } = await sb
-    .from("recettes_catalogue")
-    .select("*");
-
-  if (error) {
-    syncDetailError = error.message || "Erreur Supabase";
-    if (badge) badge.textContent = "⚠️";
-  } else if (Array.isArray(data) && data.length > 0) {
-    catalogueItems = data.filter(r => r.actif !== false);
-    if (badge) badge.textContent = "✓";
-  } else {
-    syncDetailError = "Table recettes_catalogue vide (ouvre L’Atelier de Stella et appuie sur 🔄)";
-    if (badge) badge.textContent = "⚠️";
-  }
-  render();
-}
-
-function getVisibleCatalogueForFormat(fmt) {
-  if (fmt === "grand") {
-    return catalogueItems.filter(r => r.format === "grand");
-  }
-  return catalogueItems.filter(r => r.format !== "grand" || !!r.vendre_part);
-}
-
-function getItemPricingForView(item, viewFmt = ui.shopFormat) {
-  const isGrand = item.format === "grand";
-  const isWholeView = isGrand && viewFmt === "grand";
-  const parts = isGrand ? Math.max(1, Number(item.parts) || 8) : 1;
-  const indivPrice = Math.round((Number(item.prix_ttc) || 0) * 100) / 100;
-  const wholePrice = item.prix_entier_ttc !== null && item.prix_entier_ttc !== undefined && Number(item.prix_entier_ttc) > 0
-    ? Math.round(Number(item.prix_entier_ttc) * 100) / 100
-    : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : indivPrice);
-
-  return {
-    isGrand,
-    isWholeView,
-    parts,
-    unitTtc: isWholeView ? wholePrice : indivPrice,
-    unitLabel: isWholeView ? `Gâteau entier (${parts} parts)` : (isGrand ? "Part individuelle" : "Individuel")
-  };
-}
-
-function getPickedQty(key) {
-  return Math.max(1, Number(ui.pickQty[key]) || 1);
-}
-
-function changePickedQty(key, delta) {
-  ui.pickQty[key] = Math.max(1, getPickedQty(key) + delta);
-  render();
-}
-
-function addToCart(recipeId, overrideMode = null, overrideQty = null) {
-  const item = catalogueItems.find(x => x.id === recipeId);
-  if (!item) return;
-  const viewMode = overrideMode === "whole" ? "grand" : (overrideMode === "indiv" ? "individuel" : ui.shopFormat);
-  const p = getItemPricingForView(item, viewMode);
-  const mode = p.isWholeView ? "whole" : "indiv";
-  const key = recipeId + "_" + mode;
-  const addQty = overrideQty !== null ? Math.max(1, Number(overrideQty) || 1) : getPickedQty(key);
-
-  const existing = shop.cart.find(c => c.key === key);
-  if (existing) {
-    existing.qty += addQty;
-  } else {
-    shop.cart.push({
-      key,
-      recipeId: item.id,
-      name: item.nom,
-      mode,
-      labelMode: p.unitLabel,
-      partsPerWhole: p.parts,
-      unitTtc: p.unitTtc,
-      qty: addQty
-    });
-  }
-  if (overrideQty === null) ui.pickQty[key] = 1;
-  saveShopLocal();
-  render();
-}
-
-function getFrequentItems() {
-  const counts = {};
-  (shop.myOrders || []).forEach(ord => {
-    (ord.items || []).forEach(it => {
-      const k = it.key || (it.recipeId + "_" + (it.mode || "indiv"));
-      if (!counts[k]) {
-        counts[k] = { ...it, key: k, totalOrdered: 0 };
-      }
-      counts[k].totalOrdered += Number(it.qty) || 1;
-    });
-  });
-  return Object.values(counts).sort((a, b) => b.totalOrdered - a.totalOrdered).slice(0, 6);
-}
-
-function updateCartQty(key, delta) {
-  const idx = shop.cart.findIndex(x => x.key === key);
-  if (idx === -1) return;
-  shop.cart[idx].qty += delta;
-  if (shop.cart[idx].qty <= 0) shop.cart.splice(idx, 1);
-  saveShopLocal();
-  render();
-}
-
-function getCartTotal() {
-  return shop.cart.reduce((sum, item) => sum + item.unitTtc * item.qty, 0);
-}
-
-function updateNavBadges() {
-  const count = shop.cart.reduce((s, x) => s + x.qty, 0);
-  const el = document.getElementById("cartNavLabel");
-  if (el) el.innerHTML = count > 0 ? `Panier <span class="badge-dot">${count}</span>` : "Panier";
-  const accEl = document.getElementById("topAccountLabel");
-  if (accEl) accEl.textContent = shop.customer.name ? shop.customer.name.split(" ")[0] : "Compte";
-}
-
-function setTab(t) {
-  ui.tab = t;
-  ui.errorMsg = "";
-  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-  document.getElementById("nav-" + t).classList.add("active");
-  render();
-}
-
-function submitClientAuth() {
-  const email = (ui.authEmail || "").trim().toLowerCase();
-  const pass = (ui.authPass || "").trim();
-  if (!email || !email.includes("@") || pass.length < 4) {
-    ui.errorMsg = "Renseigne un e-mail valide et un mot de passe (4 caractères minimum).";
-    render();
-    return;
-  }
-  if (ui.authMode === "register") {
-    const name = (ui.authName || "").trim();
-    const phone = (ui.authPhone || "").trim();
-    if (!name || !phone) {
-      ui.errorMsg = "Nom et numéro de téléphone obligatoires pour créer ton compte.";
-      render();
-      return;
-    }
-    const existing = shop.accounts.find(a => a.email === email);
-    if (existing) {
-      ui.errorMsg = "Un compte existe déjà avec cet e-mail. Connecte-toi.";
-      render();
-      return;
-    }
-    shop.accounts.push({ email, pass, name, phone });
-    shop.loggedEmail = email;
-    shop.customer = { name, phone, email };
-    ui.errorMsg = "";
-    saveShopLocal();
-    render();
-  } else {
-    const found = shop.accounts.find(a => a.email === email && a.pass === pass);
-    if (!found) {
-      ui.errorMsg = "E-mail ou mot de passe incorrect.";
-      render();
-      return;
-    }
-    shop.loggedEmail = found.email;
-    shop.customer = { name: found.name, phone: found.phone, email: found.email };
-    ui.errorMsg = "";
-    saveShopLocal();
-    render();
-  }
-}
-
-function logoutClient() {
-  shop.loggedEmail = "";
-  saveShopLocal();
-  render();
-}
-
-async function submitCustomerOrder() {
-  ui.errorMsg = "";
-  ui.successMsg = "";
-
-  if (!shop.cart.length) {
-    ui.errorMsg = "Ton panier est vide.";
-    render();
-    return;
-  }
-  const name = (shop.customer.name || "").trim();
-  const phone = (shop.customer.phone || "").trim();
-  const email = (shop.customer.email || "").trim();
-  const dateStr = shop.deliveryDate;
-
-  if (!name || !phone || !email || !email.includes("@")) {
-    ui.errorMsg = "Merci de remplir obligatoirement ton nom, ton numéro de téléphone et ton adresse e-mail.";
-    render();
-    return;
-  }
-  if (!dateStr) {
-    ui.errorMsg = "Choisis une date de retrait ou de livraison.";
-    render();
-    return;
-  }
-
-  const totalTtc = getCartTotal();
-  const isVirement = shop.paymentMethod === "Virement bancaire";
-  const billingStatus = isVirement ? "À facturer" : "Facture payée";
-  const orderRef = "WEB-" + String(Date.now()).slice(-5);
-
-  const localOrderSummary = {
-    id: orderRef,
-    date: dateStr,
-    slot: shop.deliverySlot,
-    mode: shop.deliveryMode,
-    payment: shop.paymentMethod,
-    status: billingStatus,
-    totalTtc,
-    items: JSON.parse(JSON.stringify(shop.cart))
-  };
-
-  if (sb) {
-    const payload = {
-      id: orderRef,
-      date_souhaitee: dateStr,
-      client_nom: name,
-      client_telephone: phone,
-      client_email: email,
-      mode_retrait: shop.deliveryMode,
-      creneau: shop.deliverySlot,
-      adresse_livraison: shop.deliveryAddress || "",
-      source: "Particulier",
-      moyen_paiement: shop.paymentMethod,
-      statut_facturation: billingStatus,
-      payee: !isVirement,
-      total_ttc: totalTtc,
-      articles: shop.cart
-    };
-
-    const { error } = await sb.from("commandes_atelier").insert(payload);
-    if (error) {
-      ui.errorMsg = "Erreur d'enregistrement de la commande : " + error.message;
-      render();
-      return;
-    }
-  }
-
-  const pi = shop.shopPaymentInfo || {};
-  if (shop.paymentMethod === "PayPal" && pi.paypalUrlOrEmail && pi.paypalUrlOrEmail.trim().startsWith("http")) {
-    window.open(pi.paypalUrlOrEmail.trim(), "_blank");
-  } else if ((shop.paymentMethod === "Carte bancaire" || shop.paymentMethod === "Apple Pay / Google Pay") && pi.cardPaymentUrl && pi.cardPaymentUrl.trim().startsWith("http")) {
-    window.open(pi.cardPaymentUrl.trim(), "_blank");
-  }
-
-  shop.myOrders.unshift(localOrderSummary);
-  shop.cart = [];
-  saveShopLocal();
-
-  ui.successMsg = `Commande ${orderRef} enregistrée pour le ${dateStr} (${shop.deliverySlot}) · Total : ${totalTtc.toFixed(2)} € TTC (${shop.paymentMethod}).`;
-  ui.tab = "compte";
-  render();
-}
-
-function render() {
-  updateNavBadges();
-  const app = document.getElementById("app");
-  if (ui.tab === "catalogue") app.innerHTML = renderCatalogue();
-  if (ui.tab === "panier") app.innerHTML = renderPanier();
-  if (ui.tab === "compte") app.innerHTML = renderCompte();
-}
-
-function renderCatalogue() {
-  const cats = ["Tous", "Tartes", "Entremets", "Classiques", "Secs", "Saisonnier"];
-  const fmtList = getVisibleCatalogueForFormat(ui.shopFormat);
-  const list = fmtList.filter(r => {
-    const okCat = ui.cat === "Tous" || r.categorie === ui.cat;
-    const okSearch = !ui.search.trim() || (r.nom || "").toLowerCase().includes(ui.search.trim().toLowerCase());
-    return okCat && okSearch;
-  });
-
-  const freqItems = getFrequentItems();
-
-  return `
-    ${syncDetailError ? `<div class="alert-err">⚠️ Synchro Supabase : ${syncDetailError}</div>` : ""}
-
-    <div class="compact-info">
-      <strong>📍 Ardèche</strong> · Retrait au labo ou livraison locale · Virement, PayPal, CB &amp; Apple/Google Pay.
-    </div>
-
-    ${freqItems.length ? `
-      <div class="card" style="padding:10px 12px">
-        <div class="row-between">
-          <strong style="font-size:12.5px">⭐ Commander à nouveau</strong>
-          <span style="font-size:11px;color:var(--muted)">1 tap pour ajouter</span>
+        <div class="text-center min-w-0">
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide text-espresso leading-tight truncate">
+            L’ATELIER DE STELLA
+          </h1>
+          <p class="text-[11px] font-semibold tracking-[0.18em] text-goldDark uppercase mt-0.5 truncate">
+            • BOUTIQUE • ARDÈCHE •
+          </p>
         </div>
-        <div class="reorder-strip">
-          ${freqItems.map(it => `
-            <div class="reorder-chip">
-              <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px">${it.labelMode || "Individuel"} · ${Number(it.unitTtc || 0).toFixed(2)} €</div>
-              <button class="btn btn-sm btn-gold" style="width:100%;margin-top:6px" onclick="addToCart('${it.recipeId}', '${it.mode || 'indiv'}', 1)">
-                + Recommander
-              </button>
-            </div>
-          `).join("")}
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="infoToggleBtn"
+            type="button"
+            aria-label="Informations pratiques et paiement"
+            class="w-9 h-9 rounded-full bg-card border border-borderWarm flex items-center justify-center text-xs font-bold text-goldDark hover:bg-goldSoft transition active:scale-95"
+            title="Infos labo & paiement"
+          >
+            i
+          </button>
+          <button
+            id="accountBtn"
+            type="button"
+            class="h-10 px-3 rounded-full bg-card border border-borderWarm flex items-center gap-1.5 text-xs font-semibold text-espresso hover:bg-goldSoft transition active:scale-95"
+          >
+            <svg class="w-4 h-4 text-goldDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span id="headerAccountLabel">Compte</span>
+          </button>
         </div>
       </div>
-    ` : ""}
+    </header>
 
-    <div class="format-switch">
-      <button class="${ui.shopFormat === 'individuel' ? 'active' : ''}" onclick="ui.shopFormat='individuel';render()">🧁 Individuel / Part</button>
-      <button class="${ui.shopFormat === 'grand' ? 'active' : ''}" onclick="ui.shopFormat='grand';render()">🎂 Gâteau entier</button>
-    </div>
-
-    <div style="margin-bottom:7px">
-      <input type="text" placeholder="🔍 Rechercher une pâtisserie..." value="${ui.search.replace(/"/g, '&quot;')}" oninput="ui.search=this.value;render()" />
-    </div>
-
-    <div class="filters">
-      ${cats.map(c => `<button class="btn ${ui.cat === c ? 'active' : ''}" onclick="ui.cat='${c}';render()">${c}</button>`).join("")}
-    </div>
-
-    ${list.length ? list.map(r => {
-      const p = getItemPricingForView(r, ui.shopFormat);
-      const modeKey = r.id + "_" + (p.isWholeView ? "whole" : "indiv");
-      const q = getPickedQty(modeKey);
-      const lineTotal = p.unitTtc * q;
-      const photoSrc = resolveRecipePhoto(r);
-      const hi = RECIPE_HIGHLIGHTS[r.id];
-      const shortBadge = p.isWholeView ? `${p.parts} parts` : (r.dlc_jours ? `Fraîcheur ${r.dlc_jours}j` : p.unitLabel);
-      const showAllergens = !!ui.openAllergens[r.id];
-
-      return `
-        <div class="card">
-          <div class="pastry-hero-photo">
-            <img src="${photoSrc.replace(/"/g, '&quot;')}" alt="${(r.nom || '').replace(/"/g, '&quot;')}" />
-            <div class="photo-badge-top">
-              <span class="pill">${r.categorie}</span>
-              ${hi ? `<span class="pill ${hi.cls}">${hi.badge}</span>` : ""}
-            </div>
-            <div class="photo-badge-right">
-              <span class="pill" style="background:rgba(255,255,255,0.92)">${shortBadge}</span>
-            </div>
+    <!-- BANDEAU D'INFORMATION COMPACT + SÉLECTEUR RETRAIT / LIVRAISON -->
+    <section aria-label="Informations boutique" class="px-4 pt-3">
+      <div class="bg-card border border-borderWarm rounded-2xl p-3.5 shadow-artisanal">
+        <div class="flex flex-col gap-2.5">
+          <div>
+            <p class="text-sm font-semibold text-espresso leading-snug">
+              Pâtisserie sur commande en Ardèche
+            </p>
+            <p class="text-xs text-muted leading-relaxed mt-0.5">
+              Retrait au labo ou livraison locale · Virement bancaire, PayPal, CB ou Apple/Google Pay.
+            </p>
           </div>
 
-          <div class="row-between" style="align-items:flex-start">
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700;font-size:15.5px">${r.nom}</div>
-              <button class="btn btn-sm" style="margin-top:4px;padding:3px 7px;font-size:11px;color:var(--muted)" onclick="ui.openAllergens['${r.id}']=!ui.openAllergens['${r.id}'];render()">
-                ${showAllergens ? 'Masquer allergènes' : 'Allergènes'}
-              </button>
-            </div>
-            <div style="text-align:right;flex-shrink:0">
-              <div style="font-size:18px;font-weight:700">${p.unitTtc.toFixed(2)} €</div>
-              <div style="font-size:11px;color:var(--muted)">TTC / ${p.isWholeView ? 'gâteau' : 'u'}</div>
-            </div>
-          </div>
-
-          ${showAllergens ? `
-            <div class="allergen-note">
-              <strong>Allergènes :</strong> ${r.allergenes ? r.allergenes : "Aucun allergène majeur signalé"}
-            </div>
-          ` : ""}
-
-          <div class="action-bar">
-            <div class="stepper">
-              <button type="button" aria-label="Diminuer la quantité" onclick="changePickedQty('${modeKey}', -1)">−</button>
-              <span>${q}</span>
-              <button type="button" aria-label="Augmenter la quantité" onclick="changePickedQty('${modeKey}', 1)">+</button>
-            </div>
-            <button class="btn btn-gold" style="flex:1" onclick="addToCart('${r.id}')">
-              + Ajouter (${lineTotal.toFixed(2)} €)
+          <div class="grid grid-cols-2 gap-1.5 bg-cream p-1 rounded-xl border border-borderWarm">
+            <button
+              type="button"
+              data-fulfillment="pickup"
+              class="fulfillment-btn py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <span>🧁</span>
+              <span>Retrait au labo</span>
+            </button>
+            <button
+              type="button"
+              data-fulfillment="delivery"
+              class="fulfillment-btn py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <span>🚗</span>
+              <span>Livraison locale</span>
             </button>
           </div>
         </div>
-      `;
-    }).join("") : `<div class="card" style="font-size:13px;color:var(--muted)">Aucune pâtisserie dans cette catégorie pour le moment.</div>`}
-  `;
-}
-
-function renderPanier() {
-  const totalTtc = getCartTotal();
-  const minDate = addDaysKey(todayKey(), 1);
-  const pi = shop.shopPaymentInfo || {};
-  const payMethods = [
-    { id: "Virement bancaire", label: "🏦 Virement" },
-    { id: "Carte bancaire", label: "💳 Carte bancaire" },
-    { id: "Apple Pay / Google Pay", label: "📱 Apple / Google Pay" },
-    { id: "PayPal", label: "🅿️ PayPal" }
-  ];
-
-  return `
-    ${ui.errorMsg ? `<div class="alert-err">⚠️ ${ui.errorMsg}</div>` : ""}
-
-    <div class="card">
-      <strong style="font-size:15px">🛍️ Mon panier</strong>
-      ${shop.cart.length ? `
-        <div style="margin-top:10px">
-          ${shop.cart.map(item => `
-            <div class="soft-panel row-between">
-              <div>
-                <strong>${item.name}</strong>
-                <div style="font-size:12px;color:var(--muted)">${item.labelMode} · ${item.unitTtc.toFixed(2)} € / u</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <button class="btn btn-sm" onclick="updateCartQty('${item.key}', -1)">-</button>
-                <strong>${item.qty}</strong>
-                <button class="btn btn-sm" onclick="updateCartQty('${item.key}', 1)">+</button>
-              </div>
-            </div>
-          `).join("")}
-          <div class="row-between" style="padding-top:6px;font-size:16px">
-            <strong>Total TTC</strong>
-            <strong>${totalTtc.toFixed(2)} €</strong>
-          </div>
-        </div>
-      ` : `<div style="font-size:13px;color:var(--muted);margin-top:8px">Votre panier est vide. <button class="btn btn-sm" onclick="setTab('catalogue')">Voir la carte</button></div>`}
-    </div>
-
-    ${shop.cart.length ? `
-      <div class="card">
-        <strong style="font-size:14px">1. Vos coordonnées (obligatoires)</strong>
-        <div style="display:grid;gap:8px;margin-top:8px;font-size:12px">
-          <label>Nom &amp; Prénom *
-            <input type="text" placeholder="Ex: Camille Martin" value="${(shop.customer.name || '').replace(/"/g, '&quot;')}" oninput="shop.customer.name=this.value;saveShopLocal()" />
-          </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label>Téléphone *
-              <input type="tel" placeholder="06 12 34 56 78" value="${(shop.customer.phone || '').replace(/"/g, '&quot;')}" oninput="shop.customer.phone=this.value;saveShopLocal()" />
-            </label>
-            <label>Adresse e-mail *
-              <input type="email" placeholder="camille@mail.fr" value="${(shop.customer.email || '').replace(/"/g, '&quot;')}" oninput="shop.customer.email=this.value;saveShopLocal()" />
-            </label>
-          </div>
-        </div>
       </div>
+    </section>
 
-      <div class="card">
-        <strong style="font-size:14px">2. Date &amp; retrait / livraison</strong>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12px">
-          <label>Date souhaitée *
-            <input type="date" min="${minDate}" value="${shop.deliveryDate}" onchange="shop.deliveryDate=this.value;saveShopLocal()" />
-          </label>
-          <label>Créneau
-            <select onchange="shop.deliverySlot=this.value;saveShopLocal()">
-              ${["09h00 - 10h30", "10h30 - 12h00", "14h00 - 16h00", "16h30 - 18h30"].map(s => `<option ${shop.deliverySlot===s?'selected':''}>${s}</option>`).join("")}
-            </select>
-          </label>
-        </div>
-        <div style="margin-top:8px;font-size:12px">
-          <label>Mode de remise (${shop.deliveryMode} · ${shop.deliverySlot})
-            <select onchange="shop.deliveryMode=this.value;saveShopLocal();render()">
-              <option ${shop.deliveryMode==='Retrait au labo (Ardèche)'?'selected':''}>Retrait au labo (Ardèche)</option>
-              <option ${shop.deliveryMode==='Livraison locale Ardèche'?'selected':''}>Livraison locale Ardèche</option>
-            </select>
-          </label>
-          ${shop.deliveryMode === "Livraison locale Ardèche" ? `
-            <label style="display:block;margin-top:8px">Adresse de livraison
-              <input type="text" placeholder="Rue, code postal, commune en Ardèche" value="${(shop.deliveryAddress || '').replace(/"/g, '&quot;')}" oninput="shop.deliveryAddress=this.value;saveShopLocal()" />
-            </label>
-          ` : ""}
-        </div>
-      </div>
+    <!-- VUE 1 : CATALOGUE PÂTISSERIES -->
+    <main id="view-shop" class="flex-1 px-4 pt-3 space-y-4">
+      <div id="syncBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs text-amber-900"></div>
 
-      <div class="card">
-        <strong style="font-size:14px">3. Moyen de paiement</strong>
-        <div class="pay-grid">
-          ${payMethods.map(pm => `
-            <div class="pay-opt ${shop.paymentMethod === pm.id ? 'active' : ''}" onclick="shop.paymentMethod='${pm.id}';saveShopLocal();render()">
-              ${pm.label}
-            </div>
-          `).join("")}
-        </div>
-
-        ${shop.paymentMethod === "Virement bancaire" ? `
-          <div class="bank-box">
-            <strong>Coordonnées de virement de l’atelier :</strong><br>
-            Bénéficiaire : <strong>${(pi.holder || 'L’Atelier de Stella')}</strong><br>
-            IBAN : <strong>${(pi.iban || 'Communiqué par L’Atelier de Stella')}</strong><br>
-            BIC : <strong>${(pi.bic || '—')}</strong>
-          </div>
-        ` : (shop.paymentMethod === "PayPal" ? `
-          <div class="bank-box">
-            <strong>Paiement PayPal :</strong><br>
-            ${pi.paypalUrlOrEmail ? `Compte / lien : <strong>${pi.paypalUrlOrEmail}</strong>` : "Règlement via le compte PayPal de L’Atelier de Stella."}
-          </div>
-        ` : `
-          <div class="bank-box">
-            <strong>Paiement ${shop.paymentMethod} :</strong><br>
-            ${pi.cardPaymentUrl ? `Lien sécurisé : <strong>${pi.cardPaymentUrl}</strong>` : "Règlement pris en compte pour votre commande."}
-          </div>
-        `)}
-      </div>
-
-      <button class="btn btn-green" onclick="submitCustomerOrder()">
-        Valider la commande (${totalTtc.toFixed(2)} € TTC) ✓
-      </button>
-    ` : ""}
-  `;
-}
-
-function renderCompte() {
-  const freqItems = getFrequentItems();
-  return `
-    ${ui.successMsg ? `<div class="alert-ok">🎉 ${ui.successMsg}</div>` : ""}
-    ${ui.errorMsg ? `<div class="alert-err">⚠️ ${ui.errorMsg}</div>` : ""}
-
-    <div class="card">
-      ${shop.loggedEmail ? `
-        <div class="row-between">
-          <div>
-            <strong>👤 ${shop.customer.name}</strong>
-            <div style="font-size:12px;color:var(--muted)">${shop.customer.email} · ${shop.customer.phone}</div>
-          </div>
-          <button class="btn btn-sm" onclick="logoutClient()">Déconnexion</button>
-        </div>
-      ` : `
-        <strong style="font-size:14px">👤 Espace client (e-mail &amp; mot de passe)</strong>
-        <div class="filters" style="margin-top:8px">
-          <button class="btn btn-sm ${ui.authMode==='login'?'active':''}" onclick="ui.authMode='login';ui.errorMsg='';render()">Se connecter</button>
-          <button class="btn btn-sm ${ui.authMode==='register'?'active':''}" onclick="ui.authMode='register';ui.errorMsg='';render()">Créer un compte</button>
-        </div>
-        <div style="display:grid;gap:8px;font-size:12px">
-          ${ui.authMode === "register" ? `
-            <input type="text" placeholder="Nom & Prénom *" value="${ui.authName}" oninput="ui.authName=this.value" />
-            <input type="tel" placeholder="Téléphone *" value="${ui.authPhone}" oninput="ui.authPhone=this.value" />
-          ` : ""}
-          <input type="email" placeholder="Adresse e-mail *" value="${ui.authEmail}" oninput="ui.authEmail=this.value" />
-          <input type="password" placeholder="Mot de passe *" value="${ui.authPass}" oninput="ui.authPass=this.value" />
-          <button class="btn btn-primary" onclick="submitClientAuth()">
-            ${ui.authMode === "register" ? "Créer ma fiche client" : "Me connecter"}
+      <section aria-label="Filtres des pâtisseries" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-format="individual"
+            class="format-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>🧁</span>
+            <span>Individuel / Part</span>
+          </button>
+          <button
+            type="button"
+            data-format="whole"
+            class="format-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>🎂</span>
+            <span>Gâteau entier</span>
           </button>
         </div>
-      `}
+
+        <div class="relative">
+          <svg
+            class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Rechercher une pâtisserie..."
+            class="w-full bg-card border border-borderWarm rounded-xl pl-10 pr-9 py-2.5 text-sm text-espresso placeholder:text-muted/80 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Effacer la recherche"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-muted hover:text-espresso hover:bg-cream flex items-center justify-center text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <section aria-label="Recommander en un clic" class="bg-goldSoft/80 border border-borderWarm rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">✨</span>
+            <h2 class="font-display font-semibold text-sm text-espresso">
+              Recommander en 1 clic
+            </h2>
+          </div>
+          <span class="text-[11px] font-medium text-muted">Vos favoris d’Ardèche</span>
+        </div>
+
+        <div id="quickReorderList" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <div class="flex items-center justify-between px-0.5">
+        <p id="resultsCount" class="text-xs font-medium text-muted"></p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="hidden text-xs font-semibold text-goldDark hover:underline"
+        >
+          Réinitialiser les filtres
+        </button>
+      </div>
+
+      <section id="productList" aria-label="Catalogue des pâtisseries" class="space-y-4"></section>
+    </main>
+
+    <!-- VUE 2 : PANIER DÉTAILLÉ -->
+    <main id="view-cart" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-espresso">Votre panier</h2>
+          <p class="text-xs text-muted mt-0.5">Préparé fraîchement sur commande au labo</p>
+        </div>
+        <button
+          id="clearCartBtn"
+          type="button"
+          class="hidden text-xs font-semibold text-muted hover:text-espresso underline"
+        >
+          Vider
+        </button>
+      </div>
+
+      <div id="cartContent" class="space-y-4"></div>
+    </main>
+
+    <!-- VUE 3 : MES COMMANDES & RÉACHAT RAPIDE -->
+    <main id="view-orders" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-espresso">Mes commandes</h2>
+          <p class="text-xs text-muted mt-0.5">Retrouvez vos douceurs et recommandez en un instant</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-goldSoft border border-borderWarm text-[11px] font-semibold text-goldDark">
+          Espace client
+        </span>
+      </div>
+
+      <div id="ordersList" class="space-y-3.5"></div>
+    </main>
+
+    <!-- TOAST -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md bg-espresso text-cream px-4 py-3 rounded-2xl shadow-xl border border-gold/40 flex items-center justify-between gap-3 animate-fade-up"
+    >
+      <span id="toastMessage" class="text-xs sm:text-sm font-medium leading-snug"></span>
+      <button
+        id="toastCartBtn"
+        type="button"
+        class="shrink-0 px-3 py-1.5 rounded-xl bg-gold text-espresso text-xs font-bold hover:brightness-105 transition"
+      >
+        Voir panier
+      </button>
     </div>
 
-    ${freqItems.length ? `
-      <div class="card">
-        <strong style="font-size:14px">⭐ Vos pâtisseries habituelles</strong>
-        <div class="reorder-strip">
-          ${freqItems.map(it => `
-            <div class="reorder-chip">
-              <div style="font-weight:700;font-size:12.5px">${it.name}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px">Commandé ${it.totalOrdered}× · ${Number(it.unitTtc || 0).toFixed(2)} €</div>
-              <button class="btn btn-sm btn-gold" style="width:100%;margin-top:6px" onclick="addToCart('${it.recipeId}', '${it.mode || 'indiv'}', 1);setTab('panier')">
-                Recommander en 1 clic
+    <!-- NAVIGATION BASSE -->
+    <nav
+      aria-label="Navigation principale"
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl z-40 bg-card/95 backdrop-blur-md border-t border-borderWarm shadow-floating px-2 py-1.5"
+    >
+      <div class="grid grid-cols-3 gap-1">
+        <button
+          type="button"
+          data-nav="shop"
+          class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-95"
+        >
+          <span class="text-lg leading-none mb-1">🧁</span>
+          <span class="text-[11px] font-semibold">Pâtisseries</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="cart"
+          class="nav-tab relative flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-95"
+        >
+          <div class="relative inline-flex items-center justify-center mb-1">
+            <span class="text-lg leading-none">🛍️</span>
+            <span
+              id="cartBadge"
+              class="hidden -top-1.5 -right-3 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-espresso text-[10px] font-extrabold flex items-center justify-center shadow-sm"
+            >
+              0
+            </span>
+          </div>
+          <span class="text-[11px] font-semibold">Panier</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="orders"
+          class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition active:scale-95"
+        >
+          <span class="text-lg leading-none mb-1">👤</span>
+          <span class="text-[11px] font-semibold">Mes commandes</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MODALE COMPTE / CONNEXION EMAIL + MOT DE PASSE -->
+    <div
+      id="accountModal"
+      class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div id="accountModalCard" class="w-full max-w-md bg-card rounded-t-3xl sm:rounded-3xl border border-borderWarm p-5 space-y-4 animate-fade-up shadow-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+    </div>
+
+    <!-- MODALE INFOS BOUTIQUE & PAIEMENT -->
+    <div
+      id="infoModal"
+      class="hidden fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div class="w-full max-w-md bg-card rounded-t-3xl sm:rounded-3xl border border-borderWarm p-5 space-y-3.5 animate-fade-up shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-lg text-espresso">Infos Labo & Commandes</h3>
+          <button
+            id="closeInfoModal"
+            type="button"
+            aria-label="Fermer les informations"
+            class="w-9 h-9 rounded-full bg-cream border border-borderWarm flex items-center justify-center text-muted hover:text-espresso"
+          >
+            ✕
+          </button>
+        </div>
+        <p class="text-xs text-muted leading-relaxed">
+          Chaque création de <strong class="text-espresso">L’Atelier de Stella</strong> est réalisée artisanalement sur commande en Ardèche avec des ingrédients sélectionnés.
+        </p>
+        <ul class="space-y-2 text-xs text-espresso">
+          <li class="bg-cream rounded-xl p-2.5 border border-borderWarm">
+            <strong>🧁 Retrait au labo :</strong> gratuit, date et créneau choisis dans le panier.
+          </li>
+          <li class="bg-cream rounded-xl p-2.5 border border-borderWarm">
+            <strong>🚗 Livraison locale :</strong> tournées en Ardèche (3,50 € TTC, offerte dès 35 €).
+          </li>
+          <li class="bg-cream rounded-xl p-2.5 border border-borderWarm">
+            <strong>💳 Paiement :</strong> virement bancaire, PayPal, carte bancaire ou Apple/Google Pay.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jzzdfbuxvdjhnuylnqwg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_i5dcreoGPMs9N-hqH7IyHg_At8uX1WK";
+
+    let sb = null;
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function addDaysKey(baseKey, offsetDays) {
+      const parts = baseKey.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + offsetDays);
+      return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    }
+
+    const FALLBACK_PRODUCTS = [
+      {
+        id: 'tarte-citron-meringuee',
+        name: 'Tarte citron meringuée',
+        category: 'Tartes',
+        format: 'individual',
+        parts: 1,
+        sellBySlice: false,
+        formatLabel: 'Individuel',
+        price: 4.40,
+        wholePrice: null,
+        freshness: 'Fraîcheur 48h',
+        tag: 'Best-seller',
+        allergens: 'Gluten (blé), Lait, Œufs',
+        description: 'Pâte sucrée dorée, crémeux citron jaune acidulé et meringue italienne légèrement toastée.',
+        photoUrl: '',
+        favorite: true,
+        visualType: 'lemon-tart'
+      },
+      {
+        id: 'tarte-chocolat-noir',
+        name: 'Tarte chocolat grand cru',
+        category: 'Tartes',
+        format: 'individual',
+        parts: 1,
+        sellBySlice: false,
+        formatLabel: 'Individuel',
+        price: 4.60,
+        wholePrice: null,
+        freshness: 'Fraîcheur 3j',
+        tag: 'Cacao 70%',
+        allergens: 'Gluten (blé), Lait, Œufs (traces fruits à coque)',
+        description: 'Pâte sucrée cacao, ganache chocolat noir brillante et éclats dorés.',
+        photoUrl: '',
+        favorite: true,
+        visualType: 'choco-tart'
+      },
+      {
+        id: 'flan-vanille-feuillete',
+        name: 'Flan vanille feuilleté',
+        category: 'Classiques',
+        format: 'individual',
+        parts: 8,
+        sellBySlice: true,
+        formatLabel: 'Part individuelle',
+        price: 3.45,
+        wholePrice: 27.20,
+        freshness: 'Fraîcheur 3j',
+        tag: 'Vanille Bourbon',
+        allergens: 'Gluten (blé), Lait, Œufs',
+        description: 'Pâte feuilletée inversée croustillante et appareil lacté infusé à la gousse de vanille.',
+        photoUrl: '',
+        favorite: false,
+        visualType: 'flan'
+      },
+      {
+        id: 'entremets-noisette-praline',
+        name: 'Entremets noisette & praliné',
+        category: 'Entremets',
+        format: 'whole',
+        parts: 6,
+        sellBySlice: false,
+        formatLabel: 'Gâteau entier · 6 parts',
+        price: 32.00,
+        wholePrice: 32.00,
+        freshness: 'Fraîcheur 48h',
+        tag: 'Coup de cœur',
+        allergens: 'Fruits à coque (noisettes), Lait, Œufs, Gluten',
+        description: 'Biscuit moelleux aux noisettes torréfiées, insert praliné coulant et mousse légère.',
+        photoUrl: '',
+        favorite: false,
+        visualType: 'entremets'
+      },
+      {
+        id: 'tarte-framboise-pistache',
+        name: 'Tarte framboise & pistache',
+        category: 'Tartes',
+        format: 'whole',
+        parts: 6,
+        sellBySlice: false,
+        formatLabel: 'Gâteau entier · 6 parts',
+        price: 34.00,
+        wholePrice: 34.00,
+        freshness: 'Fraîcheur 48h',
+        tag: 'Saison',
+        allergens: 'Fruits à coque (pistaches), Gluten (blé), Lait, Œufs',
+        description: 'Crémeux pistache onctueux, framboises fraîches et sablé breton.',
+        photoUrl: '',
+        favorite: false,
+        visualType: 'berry-tart'
+      },
+      {
+        id: 'sables-ardechois-chataigne',
+        name: 'Sablés ardéchois à la châtaigne',
+        category: 'Secs',
+        format: 'individual',
+        parts: 1,
+        sellBySlice: false,
+        formatLabel: 'Sachet · 120g',
+        price: 5.20,
+        wholePrice: null,
+        freshness: 'Conservation 3 semaines',
+        tag: 'Terroir Ardèche',
+        allergens: 'Gluten (blé), Lait, Œufs',
+        description: 'Petits sablés fondants à la farine de châtaigne d’Ardèche, parfaits avec le café.',
+        photoUrl: '',
+        favorite: false,
+        visualType: 'cookies'
+      }
+    ];
+
+    const CATEGORIES = ['Tous', 'Tartes', 'Entremets', 'Classiques', 'Secs', 'Mes favoris'];
+    const PICKUP_SLOTS = ['10h30 – 11h00', '11h00 – 11h30', '14h30 – 16h00', '16h30 – 18h00'];
+    const PAYMENT_METHODS = ['Virement bancaire', 'CB / Apple Pay', 'PayPal'];
+
+    function guessVisualType(id, category) {
+      const s = `${id} ${category}`.toLowerCase();
+      if (s.includes('citron')) return 'lemon-tart';
+      if (s.includes('choco')) return 'choco-tart';
+      if (s.includes('flan')) return 'flan';
+      if (s.includes('entremet')) return 'entremets';
+      if (s.includes('framboise') || s.includes('fruit')) return 'berry-tart';
+      if (s.includes('sec') || s.includes('cookie') || s.includes('sabli')) return 'cookies';
+      return 'lemon-tart';
+    }
+
+    function renderPastryIllustration(product) {
+      if (product.photoUrl && String(product.photoUrl).trim()) {
+        return `<img src="${String(product.photoUrl).replace(/"/g, '&quot;')}" alt="${product.name.replace(/"/g, '&quot;')}" class="w-full h-full object-cover" />`;
+      }
+      switch (product.visualType) {
+        case 'lemon-tart':
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#FDF5E2" />
+              <ellipse cx="80" cy="92" rx="54" ry="12" fill="#E8D8B5" />
+              <path d="M32 68 L128 68 L116 90 Q80 98 44 90 Z" fill="#C68B3C" />
+              <ellipse cx="80" cy="68" rx="48" ry="10" fill="#F6C927" />
+              <circle cx="56" cy="63" r="13" fill="#FFFDF9" />
+              <circle cx="76" cy="59" r="15" fill="#FFFDF9" />
+              <circle cx="99" cy="63" r="13" fill="#FFFDF9" />
+              <circle cx="67" cy="67" r="12" fill="#F8F2E4" />
+              <circle cx="89" cy="67" r="12" fill="#F8F2E4" />
+              <path d="M72 52 Q76 47 80 52" stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round" />
+            </svg>
+          `;
+        case 'choco-tart':
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#F6EFE6" />
+              <ellipse cx="80" cy="92" rx="54" ry="12" fill="#E3D4BE" />
+              <path d="M32 68 L128 68 L116 90 Q80 98 44 90 Z" fill="#8C5828" />
+              <ellipse cx="80" cy="68" rx="48" ry="10" fill="#3B1E12" />
+              <ellipse cx="74" cy="66" rx="22" ry="4.5" fill="#5C3322" opacity="0.7" />
+              <circle cx="64" cy="67" r="2.2" fill="#E5B84B" />
+              <circle cx="82" cy="65" r="2.5" fill="#E5B84B" />
+              <circle cx="96" cy="69" r="2" fill="#E5B84B" />
+            </svg>
+          `;
+        case 'flan':
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#FAF2E1" />
+              <ellipse cx="80" cy="94" rx="56" ry="11" fill="#E6D8BC" />
+              <path d="M36 52 L124 52 L114 88 Q80 96 46 88 Z" fill="#D49B4B" />
+              <ellipse cx="80" cy="52" rx="44" ry="9" fill="#F5D77F" />
+              <circle cx="80" cy="52" r="2.5" fill="#4A2C18" />
+              <circle cx="68" cy="53" r="1.8" fill="#4A2C18" />
+              <circle cx="92" cy="51" r="1.8" fill="#4A2C18" />
+            </svg>
+          `;
+        case 'entremets':
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#F8EFE6" />
+              <ellipse cx="80" cy="93" rx="58" ry="11" fill="#E5D6C3" />
+              <rect x="34" y="46" width="92" height="42" rx="18" fill="#7C4D2B" />
+              <ellipse cx="80" cy="48" rx="46" ry="11" fill="#9E683C" />
+              <circle cx="62" cy="47" r="7" fill="#C9965B" />
+              <circle cx="80" cy="45" r="8" fill="#B57E45" />
+              <circle cx="98" cy="48" r="7" fill="#C9965B" />
+            </svg>
+          `;
+        case 'berry-tart':
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#FDF2F5" />
+              <ellipse cx="80" cy="93" rx="56" ry="11" fill="#EAD5DC" />
+              <path d="M32 68 L128 68 L116 90 Q80 98 44 90 Z" fill="#C8934B" />
+              <ellipse cx="80" cy="68" rx="48" ry="10" fill="#9BB563" />
+              <circle cx="58" cy="64" r="8" fill="#C8285A" />
+              <circle cx="76" cy="61" r="8.5" fill="#B51F4E" />
+              <circle cx="95" cy="64" r="8" fill="#C8285A" />
+              <circle cx="67" cy="69" r="7.5" fill="#D43567" />
+              <circle cx="86" cy="69" r="7.5" fill="#D43567" />
+            </svg>
+          `;
+        default:
+          return `
+            <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="${product.name}">
+              <rect width="160" height="120" fill="#FAF4E8" />
+              <circle cx="62" cy="66" r="24" fill="#C99249" />
+              <circle cx="62" cy="66" r="19" fill="#D8A35A" />
+              <circle cx="102" cy="58" r="21" fill="#B9813A" />
+              <circle cx="92" cy="82" r="18" fill="#C99249" />
+              <circle cx="56" cy="60" r="2" fill="#6E471E" />
+              <circle cx="68" cy="70" r="2" fill="#6E471E" />
+              <circle cx="102" cy="56" r="2" fill="#6E471E" />
+            </svg>
+          `;
+      }
+    }
+
+    const state = {
+      products: JSON.parse(JSON.stringify(FALLBACK_PRODUCTS)),
+      syncState: 'idle', // 'idle' | 'ok' | 'empty' | 'error'
+      syncMessage: '',
+      activeTab: 'shop',
+      fulfillment: 'pickup',
+      format: 'all', // 'all' | 'individual' | 'whole'
+      category: 'Tous',
+      search: '',
+      quantities: Object.fromEntries(FALLBACK_PRODUCTS.map(p => [p.id, 1])),
+      expandedAllergens: {},
+      favorites: FALLBACK_PRODUCTS.filter(p => p.favorite).map(p => p.id),
+      customer: { name: '', phone: '', email: '' },
+      accounts: [],
+      loggedEmail: '',
+      authMode: 'login',
+      authError: '',
+      cart: [],
+      orders: [],
+      selectedDate: addDaysKey(todayKey(), 1),
+      selectedSlot: '10h30 – 11h00',
+      deliveryAddress: '',
+      selectedPayment: 'Virement bancaire',
+      checkoutError: ''
+    };
+
+    function loadShopPersistence() {
+      try {
+        const raw = localStorage.getItem('stella_boutique_v9');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.cart)) state.cart = p.cart;
+        if (Array.isArray(p.orders)) state.orders = p.orders;
+        if (Array.isArray(p.favorites)) state.favorites = p.favorites;
+        if (p.customer) state.customer = { name: '', phone: '', email: '', ...p.customer };
+        if (Array.isArray(p.accounts)) state.accounts = p.accounts;
+        if (typeof p.loggedEmail === 'string') state.loggedEmail = p.loggedEmail;
+        if (p.fulfillment) state.fulfillment = p.fulfillment;
+        if (p.selectedDate) state.selectedDate = p.selectedDate;
+        if (p.selectedSlot) state.selectedSlot = p.selectedSlot;
+        if (typeof p.deliveryAddress === 'string') state.deliveryAddress = p.deliveryAddress;
+        if (p.selectedPayment) state.selectedPayment = p.selectedPayment;
+      } catch (e) {}
+    }
+
+    function saveShopPersistence() {
+      try {
+        localStorage.setItem('stella_boutique_v9', JSON.stringify({
+          cart: state.cart,
+          orders: state.orders,
+          favorites: state.favorites,
+          customer: state.customer,
+          accounts: state.accounts,
+          loggedEmail: state.loggedEmail,
+          fulfillment: state.fulfillment,
+          selectedDate: state.selectedDate,
+          selectedSlot: state.selectedSlot,
+          deliveryAddress: state.deliveryAddress,
+          selectedPayment: state.selectedPayment
+        }));
+      } catch (e) {}
+      updateHeaderAccountLabel();
+      updateCartBadge();
+    }
+
+    function updateHeaderAccountLabel() {
+      const el = document.getElementById('headerAccountLabel');
+      if (!el) return;
+      el.textContent = state.customer.name ? state.customer.name.split(' ')[0] : 'Compte';
+    }
+
+    async function syncCatalogueFromSupabase() {
+      const iconEl = document.getElementById('syncIcon');
+      const txtEl = document.getElementById('syncStatusText');
+      const bannerEl = document.getElementById('syncBanner');
+
+      if (!sb) {
+        state.syncState = 'error';
+        state.syncMessage = 'Client Supabase non initialisé.';
+        if (iconEl) iconEl.textContent = '⚠️';
+        if (txtEl) txtEl.textContent = 'Local';
+        return;
+      }
+
+      if (iconEl) iconEl.textContent = '🔄';
+      if (txtEl) txtEl.textContent = 'Sync…';
+
+      const { data, error } = await sb.from('recettes_catalogue').select('*');
+      if (error) {
+        state.syncState = 'error';
+        state.syncMessage = `Synchro Supabase : ${error.message}`;
+        if (iconEl) iconEl.textContent = '⚠️';
+        if (txtEl) txtEl.textContent = 'Alerte';
+        if (bannerEl) {
+          bannerEl.textContent = `⚠️ ${state.syncMessage}`;
+          bannerEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        const activeRows = data.filter(r => r.actif !== false);
+        state.products = activeRows.map(r => {
+          const isGrand = r.format === 'grand';
+          const parts = Math.max(1, Number(r.parts) || (isGrand ? 8 : 1));
+          const indivPrice = Math.round((Number(r.prix_ttc) || 0) * 100) / 100;
+          const wholePrice = r.prix_entier_ttc !== null && r.prix_entier_ttc !== undefined && Number(r.prix_entier_ttc) > 0
+            ? Math.round(Number(r.prix_entier_ttc) * 100) / 100
+            : (isGrand ? Math.round(indivPrice * parts * 100) / 100 : null);
+
+          const activePrice = state.format === 'whole' && wholePrice !== null ? wholePrice : indivPrice;
+          const fmtLabel = state.format === 'whole'
+            ? `Gâteau entier · ${parts} parts`
+            : (isGrand ? 'Part individuelle' : 'Individuel');
+
+          return {
+            id: r.id,
+            name: r.nom || r.id,
+            category: r.categorie || 'Classiques',
+            format: isGrand ? 'whole' : 'individual',
+            parts,
+            sellBySlice: !!r.vendre_part,
+            formatLabel: fmtLabel,
+            price: activePrice,
+            indivPrice,
+            wholePrice,
+            freshness: r.dlc_jours ? `Fraîcheur ${r.dlc_jours}j` : 'Fait maison',
+            tag: isGrand ? `${parts} parts` : 'Atelier',
+            allergens: r.allergenes || 'Aucun allergène majeur',
+            description: `Création artisanale de L’Atelier de Stella (${r.categorie || 'Classiques'}).`,
+            photoUrl: r.photo_url || '',
+            favorite: state.favorites.includes(r.id),
+            visualType: guessVisualType(r.id, r.categorie)
+          };
+        });
+
+        state.products.forEach(p => {
+          if (!state.quantities[p.id]) state.quantities[p.id] = 1;
+        });
+
+        state.syncState = 'ok';
+        state.syncMessage = '';
+        if (iconEl) iconEl.textContent = '✓';
+        if (txtEl) txtEl.textContent = 'À jour';
+        if (bannerEl) bannerEl.classList.add('hidden');
+      } else {
+        state.syncState = 'empty';
+        state.syncMessage = 'Catalogue Supabase vide : ouvert avec la carte locale.';
+        if (iconEl) iconEl.textContent = '⚠️';
+        if (txtEl) txtEl.textContent = 'Démo';
+        if (bannerEl) {
+          bannerEl.textContent = `ℹ️ ${state.syncMessage}`;
+          bannerEl.classList.remove('hidden');
+        }
+      }
+
+      renderQuickReorder();
+      renderProducts();
+    }
+
+    let toastTimer = null;
+
+    function formatEuro(amount) {
+      return `${Number(amount || 0).toFixed(2).replace('.', ',')} €`;
+    }
+
+    function showToast(message, showCartAction = true) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastCartBtn = document.getElementById('toastCartBtn');
+
+      toastMsg.textContent = message;
+      toastCartBtn.classList.toggle('hidden', !showCartAction);
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function getCartCount() {
+      return state.cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function getCartSubtotal() {
+      return state.cart.reduce((sum, item) => sum + (Number(item.unitPrice) || 0) * item.qty, 0);
+    }
+
+    function addToCart(productId, qty = 1, modeOverride = null) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+
+      const mode = modeOverride || (state.format === 'whole' && product.wholePrice ? 'whole' : 'individual');
+      const unitPrice = mode === 'whole' && product.wholePrice ? product.wholePrice : (product.indivPrice || product.price);
+      const formatLabel = mode === 'whole'
+        ? `Gâteau entier · ${product.parts || 8} parts`
+        : (product.format === 'whole' ? 'Part individuelle' : 'Individuel');
+      const key = `${productId}_${mode}`;
+
+      const existing = state.cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({
+          key,
+          productId,
+          name: product.name,
+          mode,
+          formatLabel,
+          partsPerWhole: product.parts || 8,
+          unitPrice,
+          qty
+        });
+      }
+
+      saveShopPersistence();
+      if (state.activeTab === 'cart') {
+        renderCart();
+      }
+      showToast(`${qty} × ${product.name} ajouté au panier`);
+    }
+
+    function updateCartItemQty(key, delta) {
+      const idx = state.cart.findIndex(item => item.key === key);
+      if (idx === -1) return;
+
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveShopPersistence();
+      renderCart();
+    }
+
+    function toggleFavorite(productId) {
+      const exists = state.favorites.includes(productId);
+      if (exists) {
+        state.favorites = state.favorites.filter(id => id !== productId);
+        showToast('Retiré de vos favoris', false);
+      } else {
+        state.favorites.push(productId);
+        showToast('Ajouté à vos favoris', false);
+      }
+      saveShopPersistence();
+      renderProducts();
+      renderQuickReorder();
+    }
+
+    function reorderPastOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      order.items.forEach(item => {
+        const key = item.key || `${item.productId}_${item.mode || 'individual'}`;
+        const existing = state.cart.find(c => c.key === key);
+        if (existing) {
+          existing.qty += item.qty;
+        } else {
+          state.cart.push({ ...item, key });
+        }
+      });
+
+      saveShopPersistence();
+      showToast(`Commande ${order.id} ajoutée au panier`, true);
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      const totalItems = getCartCount();
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+
+      document.getElementById('view-shop').classList.toggle('hidden', tabName !== 'shop');
+      document.getElementById('view-cart').classList.toggle('hidden', tabName !== 'cart');
+      document.getElementById('view-orders').classList.toggle('hidden', tabName !== 'orders');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.dataset.nav === tabName;
+        btn.classList.toggle('bg-goldSoft', isCurrent);
+        btn.classList.toggle('text-espresso', isCurrent);
+        btn.classList.toggle('text-muted', !isCurrent);
+      });
+
+      if (tabName === 'cart') {
+        renderCart();
+      } else if (tabName === 'orders') {
+        renderOrders();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderFulfillmentToggle() {
+      document.querySelectorAll('.fulfillment-btn').forEach(btn => {
+        const active = btn.dataset.fulfillment === state.fulfillment;
+        btn.classList.toggle('bg-espresso', active);
+        btn.classList.toggle('text-cream', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-muted', !active);
+        btn.classList.toggle('hover:text-espresso', !active);
+      });
+    }
+
+    function renderFormatToggle() {
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        const active = btn.dataset.format === state.format;
+        btn.classList.toggle('bg-goldSoft', active);
+        btn.classList.toggle('border-gold', active);
+        btn.classList.toggle('text-espresso', active);
+        btn.classList.toggle('bg-card', !active);
+        btn.classList.toggle('border-borderWarm', !active);
+        btn.classList.toggle('text-muted', !active);
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryBar');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        const label = cat === 'Mes favoris' ? `💛 ${cat}` : cat;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="category-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 ${
+              active
+                ? 'bg-espresso text-cream border-espresso shadow-xs'
+                : 'bg-card text-espresso border-borderWarm hover:bg-goldSoft'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.category-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.category = pill.dataset.category;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderQuickReorder() {
+      const container = document.getElementById('quickReorderList');
+      const quickItems = state.products.filter(p => state.favorites.includes(p.id) || p.id === 'flan-vanille-feuillete').slice(0, 4);
+
+      container.innerHTML = quickItems.map(product => `
+        <div class="shrink-0 w-44 bg-card border border-borderWarm rounded-xl p-2.5 flex flex-col justify-between gap-2 shadow-xs">
+          <div class="flex items-center gap-2">
+            <div class="w-11 h-11 rounded-lg overflow-hidden border border-borderWarm shrink-0">
+              ${renderPastryIllustration(product)}
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-espresso leading-tight truncate">${product.name}</p>
+              <p class="text-[11px] font-bold text-goldDark mt-0.5">${formatEuro(product.indivPrice || product.price)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-quick-add="${product.id}"
+            class="w-full py-1.5 px-2 rounded-lg bg-espresso text-cream text-[11px] font-semibold hover:bg-goldDark transition active:scale-95"
+          >
+            + Recommander
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-quick-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          addToCart(btn.dataset.quickAdd, 1, 'individual');
+        });
+      });
+    }
+
+    function getFilteredProducts() {
+      return state.products.filter(product => {
+        const matchesFormat =
+          state.format === 'all' ||
+          (state.format === 'whole' ? product.format === 'whole' : (product.format !== 'whole' || !!product.sellBySlice));
+
+        const matchesCategory =
+          state.category === 'Tous' ||
+          (state.category === 'Mes favoris'
+            ? state.favorites.includes(product.id)
+            : product.category === state.category);
+
+        const q = state.search.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          product.name.toLowerCase().includes(q) ||
+          product.description.toLowerCase().includes(q) ||
+          product.category.toLowerCase().includes(q);
+
+        return matchesFormat && matchesCategory && matchesSearch;
+      });
+    }
+
+    function renderProducts() {
+      const listEl = document.getElementById('productList');
+      const countEl = document.getElementById('resultsCount');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      const filtered = getFilteredProducts();
+      const hasCustomFilters =
+        state.format !== 'all' || state.category !== 'Tous' || state.search.trim() !== '';
+
+      resetBtn.classList.toggle('hidden', !hasCustomFilters);
+      countEl.textContent = `${filtered.length} création${filtered.length > 1 ? 's' : ''} disponible${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card border border-borderWarm rounded-2xl p-6 text-center space-y-2.5">
+            <p class="text-2xl">🍰</p>
+            <p class="font-display font-semibold text-base text-espresso">Aucune pâtisserie ne correspond</p>
+            <p class="text-xs text-muted">Essayez un autre mot-clé ou réinitialisez vos filtres.</p>
+            <button
+              type="button"
+              id="emptyResetBtn"
+              class="mt-1 px-4 py-2 rounded-xl bg-goldSoft border border-borderWarm text-xs font-semibold text-espresso hover:bg-gold/20 transition"
+            >
+              Tout afficher
+            </button>
+          </div>
+        `;
+        document.getElementById('emptyResetBtn')?.addEventListener('click', resetFilters);
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(product => {
+        const isWholeMode = state.format === 'whole' && product.wholePrice;
+        const unitPrice = isWholeMode ? product.wholePrice : (product.indivPrice || product.price);
+        const fmtLabel = isWholeMode
+          ? `Gâteau entier · ${product.parts || 8} parts`
+          : (product.format === 'whole' ? 'Part individuelle' : 'Individuel');
+
+        const qty = state.quantities[product.id] || 1;
+        const lineTotal = (unitPrice * qty).toFixed(2).replace('.', ',');
+        const isFav = state.favorites.includes(product.id);
+        const showAllergens = !!state.expandedAllergens[product.id];
+
+        return `
+          <article class="bg-card border border-borderWarm rounded-2xl overflow-hidden shadow-artisanal transition">
+            <div class="relative h-36 sm:h-40 w-full overflow-hidden border-b border-borderWarm">
+              ${renderPastryIllustration(product)}
+
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-card/95 backdrop-blur-xs text-[11px] font-semibold text-espresso border border-borderWarm shadow-2xs">
+                  ${product.category}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-espresso/85 text-[11px] font-medium text-cream">
+                  ${product.freshness}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                data-fav="${product.id}"
+                aria-label="${isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}"
+                class="fav-btn absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-card/95 border border-borderWarm flex items-center justify-center text-sm shadow-xs hover:scale-105 active:scale-95 transition"
+              >
+                ${isFav ? '💛' : '🤍'}
+              </button>
+
+              <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-goldSoft/95 border border-gold/30 text-[11px] font-semibold text-goldDark">
+                ${product.tag}
+              </span>
+            </div>
+
+            <div class="p-3.5 sm:p-4 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="font-display font-semibold text-base sm:text-lg text-espresso leading-snug">
+                    ${product.name}
+                  </h3>
+                  <p class="text-xs text-muted mt-0.5">
+                    ${fmtLabel} · <button type="button" data-allergen-toggle="${product.id}" class="allergen-btn underline decoration-dotted hover:text-espresso font-medium">Allergènes</button>
+                  </p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-bold text-base sm:text-lg text-espresso">${formatEuro(unitPrice)}</p>
+                  <p class="text-[10px] font-medium text-muted uppercase tracking-wide">TTC / ${isWholeMode ? 'gâteau' : 'unité'}</p>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                ${product.description}
+              </p>
+
+              ${
+                showAllergens
+                  ? `<div class="bg-cream border border-borderWarm rounded-xl px-3 py-2 text-xs text-espresso animate-fade-up">
+                      <span class="font-semibold text-goldDark">Allergènes :</span> ${product.allergens}
+                    </div>`
+                  : ''
+              }
+
+              <div class="pt-1 flex items-center gap-2.5">
+                <div class="flex items-center bg-cream border border-borderWarm rounded-xl p-1 shrink-0">
+                  <button
+                    type="button"
+                    data-qty-minus="${product.id}"
+                    aria-label="Diminuer la quantité"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-espresso font-bold hover:bg-card active:scale-95 transition"
+                  >
+                    −
+                  </button>
+                  <span class="w-8 text-center text-sm font-bold text-espresso">${qty}</span>
+                  <button
+                    type="button"
+                    data-qty-plus="${product.id}"
+                    aria-label="Augmenter la quantité"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-espresso font-bold hover:bg-card active:scale-95 transition"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  data-add-cart="${product.id}"
+                  data-add-mode="${isWholeMode ? 'whole' : 'individual'}"
+                  class="flex-1 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-gold to-goldDark text-cream text-xs sm:text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-1.5"
+                >
+                  <span>+ Ajouter au panier</span>
+                  <span class="opacity-95 font-bold">(${lineTotal} € TTC)</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleFavorite(btn.dataset.fav));
+      });
+
+      listEl.querySelectorAll('.allergen-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.allergenToggle;
+          state.expandedAllergens[id] = !state.expandedAllergens[id];
+          renderProducts();
+        });
+      });
+
+      listEl.querySelectorAll('[data-qty-minus]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.qtyMinus;
+          const current = state.quantities[id] || 1;
+          if (current > 1) {
+            state.quantities[id] = current - 1;
+            renderProducts();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-qty-plus]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.qtyPlus;
+          const current = state.quantities[id] || 1;
+          state.quantities[id] = Math.min(20, current + 1);
+          renderProducts();
+        });
+      });
+
+      listEl.querySelectorAll('[data-add-cart]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.addCart;
+          const mode = btn.dataset.addMode || 'individual';
+          const qty = state.quantities[id] || 1;
+          addToCart(id, qty, mode);
+          state.quantities[id] = 1;
+          renderProducts();
+        });
+      });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartContent');
+      const clearBtn = document.getElementById('clearCartBtn');
+
+      clearBtn.classList.toggle('hidden', state.cart.length === 0);
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="bg-card border border-borderWarm rounded-2xl p-7 text-center space-y-3 shadow-artisanal">
+            <p class="text-3xl">🛍️</p>
+            <h3 class="font-display font-semibold text-base text-espresso">Votre panier est encore vide</h3>
+            <p class="text-xs text-muted max-w-xs mx-auto leading-relaxed">
+              Parcourez nos tartes, flans et entremets préparés sur commande en Ardèche.
+            </p>
+            <button
+              type="button"
+              id="backToShopBtn"
+              class="mt-1 px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-semibold hover:bg-goldDark transition"
+            >
+              Découvrir les pâtisseries
+            </button>
+          </div>
+        `;
+        document.getElementById('backToShopBtn')?.addEventListener('click', () => setActiveTab('shop'));
+        return;
+      }
+
+      const subtotal = getCartSubtotal();
+      const deliveryFee = state.fulfillment === 'delivery' ? (subtotal >= 35 ? 0 : 3.5) : 0;
+      const total = subtotal + deliveryFee;
+      const minDate = addDaysKey(todayKey(), 1);
+
+      const itemsHtml = state.cart.map(item => {
+        const product = state.products.find(p => p.id === item.productId) || FALLBACK_PRODUCTS[0];
+        return `
+          <div class="bg-card border border-borderWarm rounded-2xl p-3 flex items-center gap-3 shadow-xs">
+            <div class="w-16 h-16 rounded-xl overflow-hidden border border-borderWarm shrink-0">
+              ${renderPastryIllustration(product)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-display font-semibold text-sm text-espresso truncate">${item.name}</h4>
+              <p class="text-[11px] text-muted">${item.formatLabel || 'Individuel'} · ${formatEuro(item.unitPrice)} / u</p>
+              <p class="text-xs font-bold text-goldDark mt-0.5">${formatEuro(item.unitPrice * item.qty)}</p>
+            </div>
+            <div class="flex items-center bg-cream border border-borderWarm rounded-xl p-0.5 shrink-0">
+              <button
+                type="button"
+                data-cart-dec="${item.key}"
+                class="w-7 h-7 rounded-lg font-bold text-espresso hover:bg-card"
+              >
+                −
+              </button>
+              <span class="w-7 text-center text-xs font-bold text-espresso">${item.qty}</span>
+              <button
+                type="button"
+                data-cart-inc="${item.key}"
+                class="w-7 h-7 rounded-lg font-bold text-espresso hover:bg-card"
+              >
+                +
               </button>
             </div>
-          `).join("")}
-        </div>
-      </div>
-    ` : ""}
+          </div>
+        `;
+      }).join('');
 
-    <div class="card">
-      <strong style="font-size:14px">📦 Historique de mes commandes (${shop.myOrders.length})</strong>
-      ${shop.myOrders.length ? shop.myOrders.map(ord => `
-        <div class="soft-panel" style="margin-top:8px;margin-bottom:0">
-          <div class="row-between">
-            <strong>${ord.id} · ${ord.date}</strong>
-            <span class="pill ${ord.status === 'Facture payée' ? 'pill-green' : 'pill-amber'}">${ord.status}</span>
+      container.innerHTML = `
+        <div class="space-y-2.5">${itemsHtml}</div>
+
+        ${state.checkoutError ? `
+          <div class="bg-red-50 border border-red-300 rounded-xl p-3 text-xs font-semibold text-red-800">
+            ⚠️ ${state.checkoutError}
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px">
-            ${ord.mode} (${ord.slot}) · ${ord.payment} · <strong>${ord.totalTtc.toFixed(2)} € TTC</strong>
+        ` : ''}
+
+        <!-- Coordonnées obligatoires -->
+        <div class="bg-card border border-borderWarm rounded-2xl p-4 space-y-3 shadow-artisanal">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-goldDark">1. Vos coordonnées (obligatoires)</span>
+            <button type="button" id="openAccountFromCartBtn" class="text-xs font-semibold text-goldDark underline">
+              ${state.loggedEmail ? 'Connecté ✓' : 'Se connecter'}
+            </button>
           </div>
-          <div style="font-size:12px;margin-top:4px">
-            ${ord.items.map(i => `• ${i.qty} × ${i.name} (${i.labelMode})`).join("<br>")}
+          <div class="space-y-2 text-xs">
+            <label class="block">
+              <span class="font-medium text-muted">Nom & Prénom *</span>
+              <input id="custNameInput" type="text" placeholder="Ex: Camille Laurent" value="${(state.customer.name || '').replace(/"/g, '&quot;')}" class="mt-1 w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm text-espresso" />
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="block">
+                <span class="font-medium text-muted">Téléphone *</span>
+                <input id="custPhoneInput" type="tel" placeholder="06 12 34 56 78" value="${(state.customer.phone || '').replace(/"/g, '&quot;')}" class="mt-1 w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm text-espresso" />
+              </label>
+              <label class="block">
+                <span class="font-medium text-muted">Adresse e-mail *</span>
+                <input id="custEmailInput" type="email" placeholder="camille@exemple.fr" value="${(state.customer.email || '').replace(/"/g, '&quot;')}" class="mt-1 w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm text-espresso" />
+              </label>
+            </div>
           </div>
         </div>
-      `).join("") : `<div style="font-size:12px;color:var(--muted);margin-top:6px">Aucune commande passée pour le moment.</div>`}
-    </div>
-  `;
-}
 
-render();
-syncCatalogueFromSupabase();
-</script>
+        <!-- Date & créneau -->
+        <div class="bg-card border border-borderWarm rounded-2xl p-4 space-y-3 shadow-artisanal">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-goldDark">2. Date & créneau</span>
+            <span class="text-xs font-semibold text-espresso">
+              ${state.fulfillment === 'pickup' ? '🧁 Retrait au labo' : '🚗 Livraison locale'}
+            </span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="block">
+              <span class="font-medium text-muted">Date souhaitée *</span>
+              <input id="orderDateInput" type="date" min="${minDate}" value="${state.selectedDate}" class="mt-1 w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm text-espresso" />
+            </label>
+
+            <div>
+              <span class="block text-xs font-medium text-muted mb-1.5">Créneau</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${PICKUP_SLOTS.map(slot => `
+                  <button
+                    type="button"
+                    data-slot="${slot}"
+                    class="slot-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                      state.selectedSlot === slot
+                        ? 'bg-espresso text-cream border-espresso'
+                        : 'bg-cream text-espresso border-borderWarm hover:bg-goldSoft'
+                    }"
+                  >
+                    ${slot}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${state.fulfillment === 'delivery' ? `
+              <label class="block pt-1">
+                <span class="font-medium text-muted">Adresse de livraison en Ardèche *</span>
+                <input id="deliveryAddrInput" type="text" placeholder="Rue, code postal, commune" value="${(state.deliveryAddress || '').replace(/"/g, '&quot;')}" class="mt-1 w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm text-espresso" />
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Moyen de paiement -->
+        <div class="bg-card border border-borderWarm rounded-2xl p-4 space-y-3 shadow-artisanal">
+          <span class="block text-xs font-bold uppercase tracking-wider text-goldDark">3. Moyen de paiement</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${PAYMENT_METHODS.map(method => `
+              <button
+                type="button"
+                data-payment="${method}"
+                class="payment-btn py-2 px-2 rounded-xl text-[11px] font-semibold border text-center transition ${
+                  state.selectedPayment === method
+                    ? 'bg-goldSoft border-gold text-espresso'
+                    : 'bg-cream border-borderWarm text-muted hover:text-espresso'
+                }"
+              >
+                ${method}
+              </button>
+            `).join('')}
+          </div>
+          <p class="text-xs text-muted bg-cream border border-borderWarm rounded-xl p-2.5 leading-relaxed">
+            ${state.selectedPayment === 'Virement bancaire'
+              ? 'Les coordonnées de virement de L’Atelier de Stella vous seront communiquées après validation ; la commande sera enregistrée en attente de virement.'
+              : 'Règlement pris en compte pour la préparation de votre commande à la date choisie.'}
+          </p>
+        </div>
+
+        <!-- Récapitulatif -->
+        <div class="bg-card border border-borderWarm rounded-2xl p-4 space-y-2.5 shadow-artisanal">
+          <div class="flex justify-between text-xs text-muted">
+            <span>Sous-total pâtisseries</span>
+            <span class="font-semibold text-espresso">${formatEuro(subtotal)}</span>
+          </div>
+          <div class="flex justify-between text-xs text-muted">
+            <span>${state.fulfillment === 'pickup' ? 'Retrait au labo' : 'Livraison locale (offerte dès 35 €)'}</span>
+            <span class="font-semibold text-espresso">${deliveryFee === 0 ? 'Offert' : formatEuro(deliveryFee)}</span>
+          </div>
+          <div class="pt-2 border-t border-borderWarm flex justify-between items-baseline">
+            <span class="text-sm font-bold text-espresso">Total TTC</span>
+            <span class="font-display font-bold text-xl text-espresso">${formatEuro(total)}</span>
+          </div>
+
+          <button
+            id="checkoutBtn"
+            type="button"
+            class="mt-2 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-gold to-goldDark text-cream text-sm font-bold shadow-sm hover:brightness-105 active:scale-[0.99] transition"
+          >
+            Confirmer ma commande · ${formatEuro(total)}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('custNameInput')?.addEventListener('input', e => { state.customer.name = e.target.value; saveShopPersistence(); });
+      document.getElementById('custPhoneInput')?.addEventListener('input', e => { state.customer.phone = e.target.value; saveShopPersistence(); });
+      document.getElementById('custEmailInput')?.addEventListener('input', e => { state.customer.email = e.target.value; saveShopPersistence(); });
+      document.getElementById('orderDateInput')?.addEventListener('change', e => { state.selectedDate = e.target.value; saveShopPersistence(); });
+      document.getElementById('deliveryAddrInput')?.addEventListener('input', e => { state.deliveryAddress = e.target.value; saveShopPersistence(); });
+      document.getElementById('openAccountFromCartBtn')?.addEventListener('click', openAccountModal);
+
+      container.querySelectorAll('[data-cart-dec]').forEach(btn => {
+        btn.addEventListener('click', () => updateCartItemQty(btn.dataset.cartDec, -1));
+      });
+      container.querySelectorAll('[data-cart-inc]').forEach(btn => {
+        btn.addEventListener('click', () => updateCartItemQty(btn.dataset.cartInc, 1));
+      });
+      container.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSlot = btn.dataset.slot;
+          saveShopPersistence();
+          renderCart();
+        });
+      });
+      container.querySelectorAll('.payment-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPayment = btn.dataset.payment;
+          saveShopPersistence();
+          renderCart();
+        });
+      });
+
+      document.getElementById('checkoutBtn')?.addEventListener('click', submitOrderToSupabaseAndLocal);
+    }
+
+    async function submitOrderToSupabaseAndLocal() {
+      const name = (state.customer.name || '').trim();
+      const phone = (state.customer.phone || '').trim();
+      const email = (state.customer.email || '').trim();
+      const dateStr = state.selectedDate;
+
+      if (!name || !phone || !email || !email.includes('@')) {
+        state.checkoutError = 'Merci de renseigner obligatoirement votre nom, votre numéro de téléphone et votre adresse e-mail.';
+        renderCart();
+        return;
+      }
+      if (!dateStr) {
+        state.checkoutError = 'Merci de choisir une date de retrait ou de livraison.';
+        renderCart();
+        return;
+      }
+
+      state.checkoutError = '';
+      const subtotal = getCartSubtotal();
+      const deliveryFee = state.fulfillment === 'delivery' ? (subtotal >= 35 ? 0 : 3.5) : 0;
+      const totalTtc = subtotal + deliveryFee;
+      const isVirement = state.selectedPayment === 'Virement bancaire';
+      const billingStatus = isVirement ? 'À facturer' : 'Facture payée';
+      const orderRef = `CMD-${String(Date.now()).slice(-5)}`;
+      const deliveryModeLabel = state.fulfillment === 'pickup' ? 'Retrait au labo (Ardèche)' : 'Livraison locale Ardèche';
+
+      const articlesPayload = state.cart.map(it => ({
+        key: it.key,
+        recipeId: it.productId,
+        name: it.name,
+        mode: it.mode === 'whole' ? 'whole' : 'indiv',
+        labelMode: it.formatLabel || 'Individuel',
+        partsPerWhole: it.partsPerWhole || 8,
+        unitTtc: it.unitPrice,
+        qty: it.qty
+      }));
+
+      if (sb) {
+        const { error } = await sb.from('commandes_atelier').insert({
+          id: orderRef,
+          date_souhaitee: dateStr,
+          client_nom: name,
+          client_telephone: phone,
+          client_email: email,
+          mode_retrait: deliveryModeLabel,
+          creneau: state.selectedSlot,
+          adresse_livraison: state.deliveryAddress || '',
+          source: 'Particulier',
+          moyen_paiement: state.selectedPayment,
+          statut_facturation: billingStatus,
+          payee: !isVirement,
+          total_ttc: totalTtc,
+          articles: articlesPayload
+        });
+
+        if (error) {
+          state.checkoutError = `Erreur d'envoi de la commande : ${error.message}`;
+          renderCart();
+          return;
+        }
+      }
+
+      state.orders.unshift({
+        id: orderRef,
+        date: dateStr,
+        status: `${billingStatus} · ${state.selectedSlot}`,
+        fulfillment: state.fulfillment,
+        payment: state.selectedPayment,
+        totalTtc,
+        items: state.cart.map(item => ({ ...item }))
+      });
+
+      state.cart = [];
+      saveShopPersistence();
+      setActiveTab('orders');
+      showToast(`Commande ${orderRef} enregistrée pour le ${dateStr}`, false);
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+
+      if (!state.orders.length) {
+        container.innerHTML = `
+          <div class="bg-card border border-borderWarm rounded-2xl p-6 text-center space-y-2 shadow-artisanal">
+            <p class="text-sm font-semibold text-espresso">Aucune commande enregistrée pour le moment</p>
+            <p class="text-xs text-muted">Vos commandes passées en boutique apparaîtront ici pour les recommander en 1 clic.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.orders.map(order => {
+        const orderTotal = order.totalTtc || order.items.reduce((sum, item) => sum + (Number(item.unitPrice) || 0) * item.qty, 0);
+        const summaryText = order.items.map(item => `${item.qty}× ${item.name}`).join(' · ');
+
+        return `
+          <article class="bg-card border border-borderWarm rounded-2xl p-4 space-y-3 shadow-artisanal">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm text-espresso">${order.id}</span>
+                  <span class="text-xs text-muted">• ${order.date}</span>
+                </div>
+                <p class="text-xs font-semibold text-goldDark mt-0.5">${order.status}</p>
+              </div>
+              <span class="font-bold text-sm text-espresso">${formatEuro(orderTotal)}</span>
+            </div>
+
+            <p class="text-xs text-muted leading-relaxed bg-cream border border-borderWarm rounded-xl p-2.5">
+              ${summaryText}
+            </p>
+
+            <button
+              type="button"
+              data-reorder="${order.id}"
+              class="w-full py-2.5 px-3 rounded-xl bg-espresso text-cream text-xs font-semibold hover:bg-goldDark active:scale-[0.99] transition flex items-center justify-center gap-1.5"
+            >
+              <span>↻ Recommander en 1 clic</span>
+            </button>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-reorder]').forEach(btn => {
+        btn.addEventListener('click', () => reorderPastOrder(btn.dataset.reorder));
+      });
+    }
+
+    function openAccountModal() {
+      const modal = document.getElementById('accountModal');
+      const card = document.getElementById('accountModalCard');
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold tracking-wider uppercase text-goldDark">Espace client</p>
+            <h3 class="font-display font-bold text-lg text-espresso mt-0.5">
+              ${state.loggedEmail ? (state.customer.name || 'Mon compte') : 'Connexion / Fiche client'}
+            </h3>
+            <p class="text-xs text-muted">
+              ${state.loggedEmail ? `${state.customer.email} · ${state.customer.phone || ''}` : 'Connectez-vous ou enregistrez vos coordonnées'}
+            </p>
+          </div>
+          <button
+            id="closeAccountModal"
+            type="button"
+            aria-label="Fermer la fenêtre compte"
+            class="w-9 h-9 rounded-full bg-cream border border-borderWarm flex items-center justify-center text-muted hover:text-espresso"
+          >
+            ✕
+          </button>
+        </div>
+
+        ${state.authError ? `
+          <div class="bg-red-50 border border-red-300 rounded-xl p-2.5 text-xs font-semibold text-red-800">
+            ⚠️ ${state.authError}
+          </div>
+        ` : ''}
+
+        ${state.loggedEmail ? `
+          <div class="bg-cream border border-borderWarm rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-muted">Mode habituel :</span>
+              <span class="font-semibold text-espresso">${state.fulfillment === 'pickup' ? 'Retrait au labo' : 'Livraison locale'}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Commandes passées :</span>
+              <span class="font-semibold text-goldDark">${state.orders.length}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="goToOrdersFromModal" type="button" class="py-2.5 px-3 rounded-xl bg-cream border border-borderWarm text-xs font-semibold text-espresso hover:bg-goldSoft transition">
+              Voir mes commandes
+            </button>
+            <button id="logoutClientBtn" type="button" class="py-2.5 px-3 rounded-xl bg-espresso text-cream text-xs font-semibold hover:bg-goldDark transition">
+              Déconnexion
+            </button>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 gap-1.5 bg-cream p-1 rounded-xl border border-borderWarm text-xs font-semibold">
+            <button type="button" id="authModeLogin" class="py-1.5 rounded-lg ${state.authMode === 'login' ? 'bg-espresso text-cream' : 'text-muted'}">Se connecter</button>
+            <button type="button" id="authModeRegister" class="py-1.5 rounded-lg ${state.authMode === 'register' ? 'bg-espresso text-cream' : 'text-muted'}">Créer un compte</button>
+          </div>
+          <div class="space-y-2 text-xs">
+            ${state.authMode === 'register' ? `
+              <input id="authNameInp" type="text" placeholder="Nom & Prénom *" class="w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm" />
+              <input id="authPhoneInp" type="tel" placeholder="Téléphone *" class="w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm" />
+            ` : ''}
+            <input id="authEmailInp" type="email" placeholder="Adresse e-mail *" class="w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm" />
+            <input id="authPassInp" type="password" placeholder="Mot de passe *" class="w-full bg-cream border border-borderWarm rounded-xl px-3 py-2 text-sm" />
+            <button id="submitAuthBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-gold to-goldDark text-cream text-xs font-bold shadow-sm">
+              ${state.authMode === 'register' ? 'Créer mon compte' : 'Connexion'}
+            </button>
+          </div>
+        `}
+      `;
+
+      modal.classList.remove('hidden');
+
+      document.getElementById('closeAccountModal')?.addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('goToOrdersFromModal')?.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        setActiveTab('orders');
+      });
+      document.getElementById('logoutClientBtn')?.addEventListener('click', () => {
+        state.loggedEmail = '';
+        saveShopPersistence();
+        openAccountModal();
+      });
+      document.getElementById('authModeLogin')?.addEventListener('click', () => {
+        state.authMode = 'login';
+        state.authError = '';
+        openAccountModal();
+      });
+      document.getElementById('authModeRegister')?.addEventListener('click', () => {
+        state.authMode = 'register';
+        state.authError = '';
+        openAccountModal();
+      });
+      document.getElementById('submitAuthBtn')?.addEventListener('click', () => {
+        const email = (document.getElementById('authEmailInp')?.value || '').trim().toLowerCase();
+        const pass = (document.getElementById('authPassInp')?.value || '').trim();
+        if (!email || !email.includes('@') || pass.length < 4) {
+          state.authError = 'E-mail valide et mot de passe (4 caractères minimum) requis.';
+          openAccountModal();
+          return;
+        }
+        if (state.authMode === 'register') {
+          const name = (document.getElementById('authNameInp')?.value || '').trim();
+          const phone = (document.getElementById('authPhoneInp')?.value || '').trim();
+          if (!name || !phone) {
+            state.authError = 'Nom et numéro de téléphone obligatoires.';
+            openAccountModal();
+            return;
+          }
+          if (state.accounts.some(a => a.email === email)) {
+            state.authError = 'Un compte existe déjà avec cet e-mail.';
+            openAccountModal();
+            return;
+          }
+          state.accounts.push({ email, pass, name, phone });
+          state.loggedEmail = email;
+          state.customer = { name, phone, email };
+        } else {
+          const found = state.accounts.find(a => a.email === email && a.pass === pass);
+          if (!found) {
+            state.authError = 'E-mail ou mot de passe incorrect.';
+            openAccountModal();
+            return;
+          }
+          state.loggedEmail = found.email;
+          state.customer = { name: found.name, phone: found.phone, email: found.email };
+        }
+        state.authError = '';
+        saveShopPersistence();
+        modal.classList.add('hidden');
+        showToast(`Bienvenue ${state.customer.name} !`, false);
+      });
+    }
+
+    function resetFilters() {
+      state.format = 'all';
+      state.category = 'Tous';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderFormatToggle();
+      renderCategories();
+      renderProducts();
+    }
+
+    function bindEvents() {
+      document.getElementById('syncBtn')?.addEventListener('click', syncCatalogueFromSupabase);
+
+      document.querySelectorAll('.fulfillment-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fulfillment = btn.dataset.fulfillment;
+          saveShopPersistence();
+          renderFulfillmentToggle();
+          if (state.activeTab === 'cart') renderCart();
+          showToast(
+            state.fulfillment === 'pickup'
+              ? 'Mode Retrait au labo sélectionné'
+              : 'Mode Livraison locale en Ardèche sélectionné',
+            false
+          );
+        });
+      });
+
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.format;
+          state.format = state.format === clicked ? 'all' : clicked;
+          renderFormatToggle();
+          renderProducts();
+        });
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search.trim());
+        renderProducts();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderProducts();
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.nav));
+      });
+
+      document.getElementById('toastCartBtn').addEventListener('click', () => {
+        document.getElementById('toast').classList.add('hidden');
+        setActiveTab('cart');
+      });
+
+      document.getElementById('clearCartBtn').addEventListener('click', () => {
+        state.cart = [];
+        saveShopPersistence();
+        renderCart();
+        showToast('Panier vidé', false);
+      });
+
+      const accountModal = document.getElementById('accountModal');
+      document.getElementById('accountBtn').addEventListener('click', openAccountModal);
+      accountModal.addEventListener('click', e => {
+        if (e.target === accountModal) accountModal.classList.add('hidden');
+      });
+
+      const infoModal = document.getElementById('infoModal');
+      document.getElementById('infoToggleBtn').addEventListener('click', () => infoModal.classList.remove('hidden'));
+      document.getElementById('closeInfoModal').addEventListener('click', () => infoModal.classList.add('hidden'));
+      infoModal.addEventListener('click', e => {
+        if (e.target === infoModal) infoModal.classList.add('hidden');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadShopPersistence();
+      updateHeaderAccountLabel();
+      renderFulfillmentToggle();
+      renderFormatToggle();
+      renderCategories();
+      renderQuickReorder();
+      renderProducts();
+      updateCartBadge();
+      setActiveTab('shop');
+      bindEvents();
+      syncCatalogueFromSupabase();
+    });
+  </script>
 </body>
 </html>
