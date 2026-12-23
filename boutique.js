@@ -185,7 +185,13 @@ const state = {
   categorie: "Tout",
   recherche: "",
   panier: [],
-  commandes: [],
+  commandes: [], // passées sans compte, gardées sur cet appareil
+  miennes: [], // celles du compte, lues en ligne
+  compte: null,
+  formulaire: "creer", // creer | entrer | oubli | nouveau
+  erreurCompte: "",
+  infoCompte: "",
+  occupe: false,
   client: { name: "", phone: "", email: "" },
   mode: "pickup",
   date: "",
@@ -328,7 +334,7 @@ function conditions() {
     v.mediateur && ["Médiateur", `Si aucune solution n’est trouvée avec l’atelier, vous pouvez saisir gratuitement : ${v.mediateur}`],
     [
       "Données personnelles",
-      `Responsable : ${v.nom || "l’atelier"}. Votre nom, téléphone, e-mail, adresse et le contenu de la commande servent à la préparer, à la remettre et à tenir la comptabilité (exécution du contrat et obligation légale). Les factures sont gardées dix ans, le reste est effacé sur demande. Les données sont hébergées par Supabase et Vercel et ne sont pas vendues. Vous pouvez demander à les consulter, les corriger ou les effacer : ${contact}, ou saisir la CNIL (cnil.fr). Aucun cookie publicitaire : le panier et vos coordonnées sont gardés sur votre appareil.`,
+      `Responsable : ${v.nom || "l’atelier"}. Votre nom, téléphone, e-mail, adresse et le contenu de la commande servent à la préparer, à la remettre et à tenir la comptabilité (exécution du contrat et obligation légale). Les factures sont gardées dix ans, le reste est effacé sur demande. Les données sont hébergées par Supabase et Vercel et ne sont pas vendues. Vous pouvez demander à les consulter, les corriger ou les effacer : ${contact}, ou saisir la CNIL (cnil.fr). Aucun cookie publicitaire : le panier et vos coordonnées sont gardés sur votre appareil. Si vous créez un compte, vos coordonnées et vos commandes y sont liées ; vous pouvez le supprimer à tout moment dans Mon compte.`,
     ],
     ["Hébergement du site", "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. vercel.com"],
   ].filter(Boolean);
@@ -390,6 +396,7 @@ async function chargerCarte() {
     });
     sauver();
   }
+  await lireCommandes();
   dessiner();
 }
 const produit = (id) => state.produits.find((p) => p.id === id);
@@ -400,6 +407,7 @@ const trouverFormat = (id, mode) => {
 const visuel = (p) => (p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : coupe(p ? p.nom : "", p ? p.categorie : ""));
 
 function dessinerCarte() {
+  dessinerRappel();
   const cats = ["Tout", ...new Set(state.produits.map((p) => p.categorie))];
   if (!cats.includes(state.categorie)) state.categorie = "Tout";
   $("chips").innerHTML =
@@ -522,10 +530,11 @@ function dessinerPanier() {
     </fieldset>
     <fieldset><legend>Une demande particulière ?</legend><textarea class="champ" data-champ="message" maxlength="300" aria-label="Demande particulière" placeholder="Prénom à inscrire, nombre de bougies, allergie…">${esc(state.message)}</textarea></fieldset>
     <fieldset><legend>Vos coordonnées</legend>
+      ${state.compte ? "" : `<p class="note" style="margin:-6px 0 12px"><button type="button" class="lien" style="min-height:0" data-connexion>Me connecter ou créer un compte</button> pour les remplir automatiquement.</p>`}
       <label class="f" style="margin-top:0">Nom et prénom<input class="champ${faute("name")}" data-champ="name" autocomplete="name" value="${esc(state.client.name)}" /></label>
       <div class="deux"><label class="f">Téléphone<input class="champ${faute("phone")}" type="tel" data-champ="phone" autocomplete="tel" value="${esc(state.client.phone)}" /></label>
-      <label class="f">E-mail<input class="champ${faute("email")}" type="email" data-champ="email" autocomplete="email" value="${esc(state.client.email)}" /></label></div>
-      <p class="note">Utilisées seulement pour votre commande, et gardées sur cet appareil pour la prochaine. <button type="button" class="lien" style="min-height:0;font-weight:500" data-infos>Vos données</button></p>
+      <label class="f">E-mail<input class="champ${faute("email")}" type="email" data-champ="email" autocomplete="email" ${state.compte ? "readonly" : ""} value="${esc(state.client.email)}" /></label></div>
+      <p class="note">Utilisées seulement pour votre commande, et gardées ${state.compte ? "dans votre compte" : "sur cet appareil"} pour la prochaine. <button type="button" class="lien" style="min-height:0;font-weight:500" data-infos>Vos données</button></p>
     </fieldset>
     <fieldset><legend>Règlement souhaité</legend><div class="choix">${PAIEMENTS.map((m) => bouton("paiement", m, m === state.paiement, esc(m))).join("")}</div>
       <p class="note">Rien n’est débité maintenant. Stella vous envoie de quoi régler après votre commande, puis lance la préparation dès réception du paiement.</p></fieldset>
@@ -576,6 +585,12 @@ async function commander() {
     dessinerPanier();
     document.querySelector(".faute")?.focus();
     return;
+  }
+  if (R.compteObligatoire && !state.compte) {
+    state.versPanier = true;
+    state.erreurCompte = "";
+    state.infoCompte = "Créez votre compte ou connectez-vous pour envoyer la commande. Votre panier est conservé.";
+    return aller("orders");
   }
   state.erreur = "";
   state.envoi = true;
@@ -648,6 +663,8 @@ async function commander() {
     state.message = "";
   }
   sauver();
+  await garderCoordonnees();
+  await lireCommandes();
   aller("orders");
 }
 const REFUS = {
@@ -682,19 +699,221 @@ function recapMail(o) {
   return `mailto:${encodeURIComponent(state.client.email)}?subject=${encodeURIComponent(`Votre commande ${o.id}${v.nom ? ", " + v.nom : ""}`)}&body=${encodeURIComponent(l.join("\n").slice(0, 6000))}`;
 }
 
+// ===== Compte client =====
+const toutesMesCommandes = () => {
+  const vues = new Set(state.miennes.map((o) => o.id));
+  return [...state.miennes, ...state.commandes.filter((o) => !vues.has(o.id))].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+};
+// Commande lue en ligne, remise au format de la boutique
+function depuisBase(o) {
+  return {
+    id: o.id,
+    date: String(o.date || "").slice(0, 10),
+    slot: o.creneau || "",
+    fulfillment: o.livraison ? "delivery" : "pickup",
+    totalTtc: Number(o.total) || 0,
+    payee: !!o.payee,
+    items: (Array.isArray(o.articles) ? o.articles : []).map((a) => {
+      const mode = a.mode === "whole" ? "whole" : "individual",
+        f = trouverFormat(a.recipeId, mode);
+      return {
+        productId: a.recipeId,
+        name: a.name,
+        mode,
+        qty: Number(a.qty) || 1,
+        unitPrice: Number(a.unitTtc) || 0,
+        partsPerWhole: a.partsPerWhole,
+        formatLabel: f ? f.label : mode === "whole" ? "Gâteau entier" : "Individuel",
+      };
+    }),
+  };
+}
+async function lireCommandes() {
+  if (!state.compte) return;
+  try {
+    const refs = state.commandes.map((o) => o.id).filter((id) => /^CMD-[A-Z0-9]{10,}$/.test(id));
+    if (refs.length) await sb.rpc("rattacher_commandes", { refs });
+    const { data, error } = await sb.rpc("mes_commandes");
+    if (error) throw error;
+    state.miennes = data.map(depuisBase);
+    state.infoCompte = "";
+    // Ce qui est dans le compte n'a plus besoin d'être gardé sur l'appareil
+    const vues = new Set(state.miennes.map((o) => o.id));
+    state.commandes = state.commandes.filter((o) => !vues.has(o.id));
+  } catch (e) {
+    console.error(e);
+    state.infoCompte = "Vos commandes ne se chargent pas. Vérifiez votre connexion, puis rouvrez cette page.";
+  }
+  sauver();
+}
+function prendreCompte(utilisateur) {
+  state.compte = utilisateur;
+  if (!utilisateur) return;
+  const d = utilisateur.user_metadata || {};
+  state.client = { name: d.nom || state.client.name, phone: d.tel || state.client.phone, email: utilisateur.email };
+  if (d.adresse) state.adresse = d.adresse;
+}
+async function garderCoordonnees() {
+  if (!state.compte) return;
+  const data = { nom: state.client.name.trim(), tel: state.client.phone.trim(), adresse: state.adresse.trim() };
+  try {
+    const r = await sb.auth.updateUser({ data });
+    if (r.data && r.data.user) state.compte = r.data.user;
+  } catch (e) {}
+}
+function toutOublier() {
+  state.commandes = [];
+  state.miennes = [];
+  state.client = { name: "", phone: "", email: "" };
+  state.adresse = "";
+  state.merci = null;
+  state.compte = null;
+  state.attente = null;
+  state.formulaire = "entrer";
+  sauver();
+}
+async function initCompte() {
+  if (!sb) return;
+  sb.auth.onAuthStateChange((evenement, s) => {
+    if (evenement === "PASSWORD_RECOVERY") {
+      prendreCompte(s.user);
+      state.formulaire = "nouveau";
+      aller("orders");
+    } else if (evenement === "SIGNED_OUT" && state.compte) {
+      toutOublier();
+      dessiner();
+    }
+  });
+  try {
+    const s = (await sb.auth.getSession()).data.session;
+    if (s) prendreCompte(s.user);
+  } catch (e) {}
+}
+const ERREURS_COMPTE = [
+  [/invalid login/i, "E-mail ou mot de passe incorrect."],
+  [/already registered|already exists/i, "Un compte existe déjà avec cet e-mail. Connectez-vous."],
+  [/password/i, "Choisissez un mot de passe plus long, avec au moins 8 caractères."],
+  [/rate limit|too many|seconds/i, "Trop d’essais. Patientez quelques minutes."],
+  [/not confirmed/i, "Confirmez d’abord votre adresse avec le lien reçu par e-mail."],
+  [
+    /not authorized|sending|signups? not allowed/i,
+    "Ce n’est pas possible pour le moment. Vous pouvez commander sans compte, ou contacter Stella.",
+  ],
+];
+async function envoyerCompte(form) {
+  if (state.occupe) return;
+  const v = Object.fromEntries(new FormData(form)),
+    mode = state.formulaire;
+  for (const k of ["name", "phone", "email"]) if (v[k] !== undefined) state.client[k] = v[k].trim();
+  state.erreurCompte = "";
+  state.infoCompte = "";
+  if ((mode === "creer" || mode === "nouveau") && v.pass.length < 8) {
+    state.erreurCompte = "Le mot de passe doit faire au moins 8 caractères.";
+    return dessinerCommandes();
+  }
+  state.occupe = true;
+  form.querySelector("button[type=submit]").disabled = true;
+  try {
+    if (!sb) throw new Error("connexion");
+    const email = state.client.email;
+    let r;
+    if (mode === "creer")
+      r = await sb.auth.signUp({
+        email,
+        password: v.pass,
+        options: { data: { nom: state.client.name, tel: state.client.phone, adresse: state.adresse.trim() } },
+      });
+    else if (mode === "entrer") r = await sb.auth.signInWithPassword({ email, password: v.pass });
+    else if (mode === "oubli") r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    else r = await sb.auth.updateUser({ password: v.pass });
+    if (r.error) throw r.error;
+    if (mode === "oubli") {
+      state.infoCompte = "Si un compte existe avec cet e-mail, un lien vient de partir. Pensez à regarder les indésirables.";
+      state.formulaire = "entrer";
+    } else if (mode === "nouveau") {
+      state.formulaire = "entrer";
+      toast("Mot de passe changé");
+      await lireCommandes();
+    } else if (r.data.session) {
+      prendreCompte(r.data.session.user);
+      await lireCommandes();
+      toast(mode === "creer" ? "Votre compte est créé" : "Vous êtes connecté");
+      if (state.versPanier && state.panier.length) {
+        state.versPanier = false;
+        state.occupe = false;
+        return aller("cart");
+      }
+    } else {
+      state.infoCompte = "Un e-mail vient de partir : ouvrez son lien pour activer votre compte, puis connectez-vous.";
+      state.formulaire = "entrer";
+    }
+  } catch (e) {
+    const t = String((e && e.message) || "");
+    state.erreurCompte = (ERREURS_COMPTE.find(([r]) => r.test(t)) || [0, "Pas de réponse. Vérifiez votre connexion et réessayez."])[1];
+  }
+  state.occupe = false;
+  dessiner();
+}
+function formulaireCompte() {
+  const m = state.formulaire,
+    c = state.client,
+    ch = (l, nom, type, auto, val = "") =>
+      `<label class="f">${l}<input class="champ" name="${nom}" type="${type}" autocomplete="${auto}" value="${esc(val)}" required ${nom === "pass" && m !== "entrer" ? 'minlength="8"' : ""} /></label>`;
+  const T = {
+    creer: ["Créer mon compte", "Retrouvez vos commandes sur tous vos appareils et recommandez en un geste."],
+    entrer: ["Me connecter", "Retrouvez vos commandes et vos coordonnées."],
+    oubli: ["Mot de passe oublié", "Indiquez votre e-mail pour recevoir un lien."],
+    nouveau: ["Nouveau mot de passe", "Choisissez votre nouveau mot de passe."],
+  }[m];
+  const lien = (f, t) => `<button type="button" class="lien" data-form="${f}">${t}</button>`;
+  return `<form class="compte-carte" id="formCompte"><h2>${T[0]}</h2><p>${T[1]}</p>
+    ${m === "creer" ? ch("Nom et prénom", "name", "text", "name", c.name) + ch("Téléphone", "phone", "tel", "tel", c.phone) : ""}
+    ${m === "nouveau" ? "" : ch("E-mail", "email", "email", "username", c.email)}
+    ${m === "oubli" ? "" : ch(m === "entrer" ? "Mot de passe" : "Mot de passe (8 caractères minimum)", "pass", "password", m === "entrer" ? "current-password" : "new-password")}
+    ${state.infoCompte ? `<p class="note" role="status">${esc(state.infoCompte)}</p>` : ""}${state.erreurCompte ? `<p class="erreur" role="alert">${esc(state.erreurCompte)}</p>` : ""}
+    <button class="btn" type="submit">${{ creer: "Créer mon compte", entrer: "Me connecter", oubli: "Recevoir le lien", nouveau: "Enregistrer" }[m]}</button>
+    <div class="compte-pied">${m === "creer" ? lien("entrer", "J’ai déjà un compte") : m === "nouveau" ? "" : lien("creer", "Créer un compte")}${m === "entrer" ? lien("oubli", "Mot de passe oublié") : m === "oubli" ? lien("entrer", "Me connecter") : ""}</div>
+    ${m === "creer" ? `<p class="note">Facultatif : vous pouvez aussi commander sans compte.</p>` : ""}</form>`;
+}
+const resumeArticles = (o) => (o.items || []).map((i) => `${i.qty} × ${esc(i.name)}${i.mode === "whole" ? " (entier)" : ""}`).join(", ");
+
 function dessinerCommandes() {
-  const m = state.merci;
+  const m = state.merci,
+    c = state.compte,
+    l = toutesMesCommandes(),
+    recu = m && l.find((o) => o.id === m.id);
+  const historique = l.length
+    ? `<h2 class="titre-vue">Mes commandes</h2>${l.map((o) => `<article class="passee"><header><h3>${esc(joliJour(o.date))}</h3><strong>${euro(o.totalTtc)}</strong></header><p>${resumeArticles(o)}<br>${esc(o.id)}</p><button class="btn creux" type="button" data-refaire="${esc(o.id)}">Commander à nouveau</button></article>`).join("")}`
+    : c
+      ? `<div class="vide"><h2>Pas encore de commande</h2><p>Vos commandes apparaîtront ici, sur tous vos appareils.</p><button class="btn" type="button" data-aller="shop">Voir la carte</button></div>`
+      : "";
   $("view-orders").innerHTML =
     (m
-      ? `<div class="merci" role="status"><h2>Merci, c’est bien reçu !</h2><p>Commande <strong>${esc(m.id)}</strong>, ${m.mode === "pickup" ? "à retirer" : "livrée"} ${esc(joliJour(m.date))}, ${esc(m.creneau)}. Stella vous recontacte pour confirmer et pour le règlement.</p>${m.change ? "<p><strong>Votre premier envoi était bien arrivé.</strong> C’est lui qui est enregistré. Contactez Stella pour le modifier : votre nouveau panier est conservé.</p>" : ""}<p><a href="${esc(recapMail(state.commandes.find((o) => o.id === m.id)))}" style="color:inherit">M’envoyer le récapitulatif par e-mail</a></p></div>`
+      ? `<div class="merci" role="status"><h2>Merci, c’est bien reçu !</h2><p>Commande <strong>${esc(m.id)}</strong>, ${m.mode === "pickup" ? "à retirer" : "livrée"} ${esc(joliJour(m.date))}, ${esc(m.creneau)}. Stella vous recontacte pour confirmer et pour le règlement.</p>${m.change ? "<p><strong>Votre premier envoi était bien arrivé.</strong> C’est lui qui est enregistré. Contactez Stella pour le modifier : votre nouveau panier est conservé.</p>" : ""}${recu ? `<p><a href="${esc(recapMail(recu))}" style="color:inherit">M’envoyer le récapitulatif par e-mail</a></p>` : ""}</div>`
       : "") +
-    (state.commandes.length
-      ? `<h2 class="titre-vue">Mes commandes</h2>${state.commandes.map((o) => `<article class="passee"><header><h3>${esc(joliJour(o.date))}</h3><strong>${euro(o.totalTtc)}</strong></header><p>${(o.items || []).map((i) => `${i.qty} × ${esc(i.name)}`).join(", ")}<br>${esc(o.id)}</p><button class="lien" type="button" data-refaire="${esc(o.id)}">Commander à nouveau</button></article>`).join("")}<button class="lien" type="button" style="margin-top:20px" data-oublier>Effacer mes informations de cet appareil</button>`
-      : `<div class="vide"><h2>Pas encore de commande</h2><p>Vos commandes passées depuis ce téléphone apparaîtront ici.</p><button class="btn" type="button" data-aller="shop">Voir la carte</button></div>`);
+    (c && state.formulaire !== "nouveau"
+      ? `<div class="compte-carte"><h2>Bonjour ${esc(String(state.client.name || "").split(" ")[0])}</h2><p>${esc(c.email)}</p>${state.infoCompte ? `<p class="note" role="status">${esc(state.infoCompte)}</p>` : ""}<div class="compte-pied"><button type="button" class="lien" data-coordonnees>Mes coordonnées</button><button type="button" class="lien" data-deconnexion>Me déconnecter</button></div>${
+          state.coordonnees
+            ? `<form id="formCoord"><label class="f">Nom et prénom<input class="champ" name="name" autocomplete="name" required value="${esc(state.client.name)}" /></label><label class="f">Téléphone<input class="champ" name="phone" type="tel" autocomplete="tel" value="${esc(state.client.phone)}" /></label><label class="f">Adresse de livraison<input class="champ" name="adresse" autocomplete="street-address" value="${esc(state.adresse)}" /></label><button class="btn" type="submit">Enregistrer</button></form><button type="button" class="lien" style="color:var(--rouge);margin-top:12px" data-fermer-compte>Supprimer mon compte</button>`
+            : ""
+        }</div>`
+      : formulaireCompte()) +
+    historique +
+    (!c && state.commandes.length
+      ? `<button class="lien" type="button" style="margin-top:20px" data-oublier>Effacer mes informations de cet appareil</button>`
+      : "");
+}
+// En haut de la carte : reprendre la dernière commande
+function dessinerRappel() {
+  const o = toutesMesCommandes().find((x) => (x.items || []).some((i) => trouverFormat(i.productId, i.mode)));
+  $("rappel").innerHTML =
+    o && state.chargement === "ok" && !state.panier.length
+      ? `<div class="rappel"><div><h2>Comme la dernière fois ?</h2><p>${resumeArticles(o)}</p></div><button class="btn" type="button" data-refaire="${esc(o.id)}">Commander à nouveau</button></div>`
+      : "";
 }
 
 function refaire(id) {
-  const o = state.commandes.find((x) => x.id === id);
+  const o = toutesMesCommandes().find((x) => x.id === id);
   if (!o) return;
   let manquants = 0;
   o.items.forEach((i) => {
@@ -807,6 +1026,53 @@ document.addEventListener("click", (e) => {
       dessiner();
     }
   } else if (d.refaire) refaire(d.refaire);
+  else if ("connexion" in d) {
+    state.versPanier = true;
+    aller("orders");
+  } else if (d.form) {
+    state.client.email = document.querySelector("#formCompte [name=email]")?.value.trim() || state.client.email;
+    state.formulaire = d.form;
+    state.erreurCompte = state.infoCompte = "";
+    dessinerCommandes();
+  } else if ("coordonnees" in d) {
+    state.coordonnees = !state.coordonnees;
+    dessinerCommandes();
+  } else if ("deconnexion" in d) quitterCompte();
+  else if ("fermerCompte" in d) fermerCompte();
+});
+async function quitterCompte() {
+  try {
+    await sb.auth.signOut();
+  } catch (e) {}
+  toutOublier();
+  dessiner();
+  toast("Vous êtes déconnecté");
+}
+async function fermerCompte() {
+  if (!confirm("Supprimer votre compte ? Vous ne retrouverez plus votre historique. Vos commandes en cours ne sont pas annulées.")) return;
+  try {
+    const { error } = await sb.rpc("supprimer_mon_compte");
+    if (error) throw error;
+  } catch (e) {
+    return toast("Le compte n’a pas pu être supprimé. Réessayez ou contactez Stella.");
+  }
+  await quitterCompte();
+  toast("Votre compte est supprimé");
+}
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.target.id === "formCompte") envoyerCompte(e.target);
+  if (e.target.id === "formCoord") {
+    const v = Object.fromEntries(new FormData(e.target));
+    state.client.name = v.name.trim();
+    state.client.phone = v.phone.trim();
+    state.adresse = v.adresse.trim();
+    state.coordonnees = false;
+    sauver();
+    await garderCoordonnees();
+    dessiner();
+    toast("Coordonnées enregistrées");
+  }
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "accord") {
@@ -833,4 +1099,4 @@ document.addEventListener("input", (e) => {
 state.mois = plus(0).slice(0, 7);
 charger();
 dessiner();
-chargerCarte();
+initCompte().then(chargerCarte);

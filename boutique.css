@@ -839,3 +839,55 @@ footer .wrap {
 #cgv dd {
   white-space: pre-line;
 }
+.compte-carte {
+  background: var(--panneau);
+  border: 1px solid var(--ligne);
+  border-radius: 10px;
+  padding: 24px 22px;
+  margin-bottom: 34px;
+  max-width: 560px;
+}
+.compte-carte h2 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+.compte-carte > p {
+  color: var(--muted);
+}
+.compte-carte .btn {
+  width: 100%;
+  margin-top: 18px;
+}
+.compte-carte .erreur {
+  margin: 14px 0 0;
+  color: #ffc9c3;
+}
+.compte-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 8px;
+}
+.rappel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  border: 1px solid var(--or);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 28px;
+}
+.rappel > div {
+  flex: 1 1 230px;
+}
+.rappel h2 {
+  font-size: 19px;
+}
+.rappel p {
+  color: var(--muted);
+}
+.passee .btn {
+  margin-top: 10px;
+  min-height: 46px;
+}
