@@ -3,7 +3,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_i5dcreoGPMs9N-hqH7IyHg_At8uX1WK";
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 const CLE = "stella_boutique_v10";
-const PAIEMENTS = ["Virement bancaire", "CB / Apple Pay", "PayPal"];
+const PAIEMENTS = ["Virement bancaire", "Carte, par lien de paiement", "PayPal"];
 // Valeurs d'origine, remplacées par les réglages de l'atelier quand la base les fournit
 let R = {
   delai: 1,
@@ -223,8 +223,19 @@ function charger() {
   try {
     const p = JSON.parse(localStorage.getItem(CLE) || "null");
     if (p) {
-      for (const k of ["panier", "commandes", "client", "mode", "date", "creneau", "adresse", "paiement", "attente"])
+      for (const k of ["panier", "commandes", "client", "mode", "date", "creneau", "adresse", "paiement", "attente", "message"])
         if (p[k] != null) state[k] = p[k];
+      // Mémoire du navigateur : on ne garde que des lignes bien formées
+      state.panier = (Array.isArray(state.panier) ? state.panier : []).filter(
+        (i) =>
+          i &&
+          typeof i.productId === "string" &&
+          ["whole", "individual"].includes(i.mode) &&
+          Number.isInteger(i.qty) &&
+          i.qty > 0 &&
+          i.qty <= 50,
+      );
+      if (!Array.isArray(state.commandes)) state.commandes = [];
     } else {
       // Reprise de l'ancienne version, sans les anciens mots de passe
       const v9 = JSON.parse(localStorage.getItem("stella_boutique_v9") || "null");
@@ -252,6 +263,7 @@ function sauver() {
         adresse: state.adresse,
         paiement: state.paiement,
         attente: state.attente,
+        message: state.message,
       }),
     );
   } catch (e) {}
@@ -336,7 +348,7 @@ function conditions() {
     ],
     [
       "Annulation",
-      `${R.annulation || "Contactez l’atelier dès que possible."}\nPas de droit de rétractation de 14 jours : il ne s’applique ni aux produits qui se périment rapidement, ni à ceux faits à votre demande (article L221-28 du Code de la consommation).`,
+      `${R.annulation || "Contactez l’atelier dès que possible."}\nLe droit de rétractation de 14 jours ne s’applique pas aux pâtisseries fraîches, qui se périment rapidement, ni aux gâteaux nettement personnalisés à votre demande (article L221-28 du Code de la consommation). Il s’applique aux produits qui se gardent, comme les chocolats et biscuits en boîte non ouverte : contactez l’atelier dans les 14 jours après la remise.`,
     ],
     [
       "Réclamation et garanties",
@@ -345,7 +357,7 @@ function conditions() {
     v.mediateur && ["Médiateur", `Si aucune solution n’est trouvée avec l’atelier, vous pouvez saisir gratuitement : ${v.mediateur}`],
     [
       "Données personnelles",
-      `Responsable : ${v.nom || "l’atelier"}. Votre nom, téléphone, e-mail, adresse et le contenu de la commande servent à la préparer, à la remettre et à tenir la comptabilité (exécution du contrat et obligation légale). Les factures sont gardées dix ans, le reste est effacé sur demande. Les données sont hébergées par Supabase et Vercel et ne sont pas vendues. Vous pouvez demander à les consulter, les corriger ou les effacer : ${contact}, ou saisir la CNIL (cnil.fr). Aucun cookie publicitaire : le panier et vos coordonnées sont gardés sur votre appareil. Si vous créez un compte, vos coordonnées et vos commandes y sont liées ; vous pouvez le supprimer à tout moment dans Mon compte.`,
+      `Responsable : ${v.nom || "l’atelier"}. Votre nom, téléphone, e-mail, adresse et le contenu de la commande servent à la préparer, à la remettre et à tenir la comptabilité (exécution du contrat et obligation légale). Les factures sont gardées dix ans, les commandes et échanges nécessaires en cas de réclamation le sont le temps légal, et le reste est effacé sur demande. Les données sont hébergées par Supabase et Vercel et ne sont pas vendues. Vous pouvez demander à les consulter, les corriger ou les effacer : ${contact}, ou saisir la CNIL (cnil.fr). Aucun cookie publicitaire : le panier et vos coordonnées sont gardés sur votre appareil. Si vous créez un compte, vos coordonnées et vos commandes y sont liées ; vous pouvez le supprimer à tout moment dans Mon compte.`,
     ],
     ["Hébergement du site", "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. vercel.com"],
   ].filter(Boolean);
@@ -377,11 +389,11 @@ async function chargerCarte() {
       const formats = [];
       if (!grand) formats.push({ mode: "individual", label: "Individuel", prix: unite });
       if (grand && r.vendre_part) formats.push({ mode: "individual", label: "Part individuelle", prix: unite });
-      if (grand)
+      if (grand && Number(r.prix_entier_ttc) > 0)
         formats.push({
           mode: "whole",
           label: `Gâteau entier · ${parts} parts`,
-          prix: Number(r.prix_entier_ttc) > 0 ? Number(r.prix_entier_ttc) : Math.round(unite * parts * 100) / 100,
+          prix: Number(r.prix_entier_ttc),
         });
       return {
         id: r.id,
@@ -403,7 +415,7 @@ async function chargerCarte() {
     state.panier = state.panier.filter((i) => {
       const f = trouverFormat(i.productId, i.mode);
       if (f) i.unitPrice = f.prix;
-      return !!f;
+      return !!f && !!produit(i.productId).allergenes;
     });
     sauver();
   }
@@ -415,7 +427,9 @@ const trouverFormat = (id, mode) => {
   const p = produit(id);
   return p && p.formats.find((f) => f.mode === mode);
 };
-const visuel = (p) => (p && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : coupe(p ? p.nom : "", p ? p.categorie : ""));
+const photoSure = (u) => /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(String(u || ""));
+const visuel = (p) =>
+  p && photoSure(p.photo) ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : coupe(p ? p.nom : "", p ? p.categorie : "");
 
 function dessinerCarte() {
   dessinerRappel();
@@ -484,10 +498,10 @@ function dessinerFiche() {
       ${p.formats.length > 1 ? `<div class="choix" style="margin-top:16px">${p.formats.map((x) => `<button type="button" data-format="${x.mode}" aria-pressed="${x.mode === choix.mode}">${esc(x.label)}<small>${euro(x.prix)}</small></button>`).join("")}</div>` : ""}
       <div class="ajout">
         <div class="qte"><button type="button" data-q="-1" aria-label="Moins">−</button><span aria-live="polite">${choix.qty}</span><button type="button" data-q="1" aria-label="Plus">+</button></div>
-        <button class="btn" type="button" data-ajouter>Ajouter · ${euro(f.prix * choix.qty)}</button>
+        <button class="btn" type="button" data-ajouter ${p.allergenes ? "" : "disabled"}>${p.allergenes ? `Ajouter · ${euro(f.prix * choix.qty)}` : "Bientôt disponible"}</button>
       </div>
       <dl style="margin-bottom:0">
-        <div><dt>Allergènes</dt><dd>${p.allergenes ? esc(p.allergenes) : "Non renseignés : demandez à Stella avant de commander."}</dd></div>
+        <div><dt>Allergènes</dt><dd>${p.allergenes ? esc(p.allergenes) : "En cours de vérification. Ce gâteau pourra être commandé ensuite."}</dd></div>
         ${p.jours ? `<div><dt>Conservation</dt><dd>À déguster dans les ${p.jours > 1 ? p.jours + " jours" : "24 heures"}, au frais.</dd></div>` : ""}
       </dl>
     </div>`;
@@ -497,6 +511,7 @@ function ajouter() {
   const p = produit(choix.id),
     f = trouverFormat(choix.id, choix.mode),
     key = `${choix.id}_${choix.mode}`;
+  if (!p.allergenes) return;
   const deja = state.panier.find((i) => i.key === key);
   if (deja) deja.qty = Math.min(50, deja.qty + choix.qty);
   else
@@ -774,12 +789,16 @@ function prendreCompte(utilisateur) {
   if (d.adresse) state.adresse = d.adresse;
 }
 async function garderCoordonnees() {
-  if (!state.compte) return;
+  if (!state.compte) return true;
   const data = { nom: state.client.name.trim(), tel: state.client.phone.trim(), adresse: state.adresse.trim() };
   try {
     const r = await sb.auth.updateUser({ data });
+    if (r.error) return false;
     if (r.data && r.data.user) state.compte = r.data.user;
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 function toutOublier() {
   state.commandes = [];
@@ -938,7 +957,7 @@ function refaire(id) {
   let manquants = 0;
   o.items.forEach((i) => {
     const f = trouverFormat(i.productId, i.mode);
-    if (!f) {
+    if (!f || !produit(i.productId).allergenes) {
       manquants++;
       return;
     }
@@ -1042,6 +1061,8 @@ document.addEventListener("click", (e) => {
       state.client = { name: "", phone: "", email: "" };
       state.adresse = "";
       state.merci = null;
+      state.attente = null;
+      state.message = "";
       sauver();
       dessiner();
     }
@@ -1089,9 +1110,9 @@ document.addEventListener("submit", async (e) => {
     state.adresse = v.adresse.trim();
     state.coordonnees = false;
     sauver();
-    await garderCoordonnees();
+    const garde = await garderCoordonnees();
     dessiner();
-    toast("Coordonnées enregistrées");
+    toast(garde ? "Coordonnées enregistrées" : "Gardées sur cet appareil seulement. Réessayez avec une meilleure connexion.");
   }
 });
 document.addEventListener("input", (e) => {
