@@ -84,29 +84,40 @@ function coupe(name, category) {
           : /pralin|noisette|brest/.test(s)
             ? C.praline
             : C.vanille;
-  const kind = /b[uû]che/.test(s)
-    ? "buche"
-    : /galette/.test(s)
-      ? "galette"
-      : /pavlova|meringue f/.test(s)
-        ? "pavlova"
-        : /brest|chou|éclair|eclair|religieuse/.test(s)
-          ? "brest"
-          : /flan/.test(s)
-            ? "flan"
-            : /cookie|sabl/.test(s)
-              ? "cookie"
-              : /brownie|financier|cake|madeleine/.test(s)
-                ? "barre"
-                : /tart/.test(s)
-                  ? "tarte"
-                  : "entremets";
+  const kind = /ourson|guimauve/.test(s)
+    ? "ourson"
+    : /b[uû]che/.test(s)
+      ? "buche"
+      : /galette/.test(s)
+        ? "galette"
+        : /pavlova|meringue f/.test(s)
+          ? "pavlova"
+          : /brest|chou|éclair|eclair|religieuse/.test(s)
+            ? "brest"
+            : /flan/.test(s)
+              ? "flan"
+              : /cookie|sabl/.test(s)
+                ? "cookie"
+                : /brownie|financier|cake|madeleine/.test(s)
+                  ? "barre"
+                  : /tart/.test(s)
+                    ? "tarte"
+                    : "entremets";
   const p = (d, f = "none") => `<path d="${d}" fill="${f}"/>`,
     c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
     r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
   const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
   let g = "";
-  if (kind === "tarte") {
+  if (kind === "ourson")
+    g =
+      c(66, 36, 6, C.choco) +
+      c(94, 36, 6, C.choco) +
+      p("M58 88 Q50 64 64 60 H96 Q110 64 102 88 Z", C.choco) +
+      p("M58 68 Q48 70 50 80 Q58 82 61 74 Z M102 68 Q112 70 110 80 Q102 82 99 74 Z", C.choco) +
+      c(80, 46, 17, C.choco) +
+      p("M72 80 Q80 66 88 80 Q80 87 72 80 Z", C.vanille) +
+      p("M74 43 h.1 M86 43 h.1 M77 51 Q80 54 83 51");
+  else if (kind === "tarte") {
     g =
       p("M34 66 H126 L119 88 H41 Z", P) +
       seq(11, (i) => p(`M${41 + i * 7.8} 67 L${46 + i * 6.8} 87.500`)) +
@@ -420,6 +431,15 @@ function dessinerCarte() {
   const el = $("carte");
   if (state.chargement === "attente") {
     el.innerHTML = `<div class="grille attente" aria-label="Chargement de la carte">${'<div><span class="visuel"></span></div>'.repeat(6)}</div>`;
+    return;
+  }
+  // Tant que l'entreprise n'est pas créée : ni carte ni prix
+  const bientot = !R.pret && !(R.vendeur && R.vendeur.siret);
+  $("accueil").classList.toggle("bientot", bientot);
+  if (bientot && state.chargement !== "erreur") {
+    $("chips").innerHTML = "";
+    $("recherche").hidden = true;
+    el.innerHTML = `<div class="vide"><h2>Ouverture prochainement</h2><p>Stella met au point ses recettes. La carte et les commandes arriveront ici.</p></div>`;
     return;
   }
   if (state.chargement !== "ok") {
