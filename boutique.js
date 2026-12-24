@@ -61,7 +61,7 @@ const joliJour = (k) => {
 // Dessin technique d'une pâtisserie vue en coupe, affiché tant qu'il n'y a pas de photo.
 function coupe(name, category) {
   const s = `${name} ${category}`.toLowerCase();
-  const T = "#E3C682",
+  const T = "#7A4452",
     P = "#E9D3AE",
     G = "#D9B583",
     C = {

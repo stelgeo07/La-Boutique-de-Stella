@@ -17,19 +17,20 @@
   src: url("fonts/dmsans.woff") format("woff");
 }
 :root {
-  color-scheme: dark;
-  --noir: #0b0a08;
-  --panneau: #16140f;
-  --relief: #221e16;
-  --ligne: #352f22;
-  --bord: #4a4230;
-  --ink: #f5efe1;
-  --muted: #b3a993;
-  --fond: #1a1711;
-  --or: #d6b15c;
-  --or-clair: #ebd08d;
-  --sur-or: #14110a;
-  --rouge: #f4938a;
+  color-scheme: light;
+  --page: #fdf1f3;
+  --panneau: #ffffff;
+  --relief: #fbe4e9;
+  --ligne: #f3dbe0;
+  --bord: #d9adb7;
+  --ink: #3a2229;
+  --muted: #76565f;
+  --rose: #f6bfcb;
+  --trait: #c9627a;
+  --accent: #a23a55;
+  --sur-rose: #45202b;
+  --fond: #ffffff;
+  --rouge: #b3302a;
   --titre: "Adventor", "Century Gothic", "Avenir Next", sans-serif;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -47,7 +48,7 @@ body {
   margin: 0;
   font: 400 16px/1.5 var(--sans);
   color: var(--ink);
-  background: var(--noir);
+  background: var(--page);
 }
 button,
 input {
@@ -61,7 +62,7 @@ button {
   padding: 0;
 }
 :focus-visible {
-  outline: 2px solid var(--or);
+  outline: 2px solid var(--trait);
   outline-offset: 3px;
 }
 h1,
@@ -97,7 +98,7 @@ svg.i {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--noir);
+  background: var(--page);
   border-bottom: 1px solid var(--ligne);
   padding-top: env(safe-area-inset-top);
 }
@@ -112,7 +113,7 @@ svg.i {
   text-align: left;
   font: 700 24px/1 var(--titre);
   letter-spacing: -0.03em;
-  color: var(--or-clair);
+  color: var(--accent);
 }
 .marque small {
   display: block;
@@ -138,8 +139,8 @@ svg.i {
   background: var(--fond);
 }
 .haut nav button[aria-current] {
-  color: var(--or-clair);
-  box-shadow: inset 0 -2px var(--or);
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--trait);
   border-radius: 0;
 }
 .haut nav span {
@@ -152,8 +153,8 @@ svg.i {
   height: 19px;
   padding: 0 5px;
   border-radius: 10px;
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
   font-weight: 700;
   font-size: 12px;
   line-height: 19px;
@@ -178,8 +179,8 @@ svg.i {
 }
 
 .accueil {
-  background: var(--noir);
-  border-bottom: 1px solid var(--or);
+  background: var(--page);
+  border-bottom: 1px solid var(--trait);
 }
 .accueil .wrap {
   display: grid;
@@ -192,7 +193,7 @@ svg.i {
   font-weight: 400;
   line-height: 1.08;
   max-width: 15ch;
-  color: var(--or-clair);
+  color: var(--accent);
 }
 .accueil p {
   color: var(--muted);
@@ -211,8 +212,8 @@ svg.i {
   }
 }
 .annonce {
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
 }
 .annonce p {
   padding-top: 11px;
@@ -246,7 +247,7 @@ main.wrap {
 .chip[aria-pressed="true"] {
   color: var(--ink);
   font-weight: 700;
-  box-shadow: inset 0 -3px var(--or);
+  box-shadow: inset 0 -3px var(--trait);
 }
 @media (min-width: 800px) {
   .outils {
@@ -265,8 +266,8 @@ main.wrap {
   font-size: 16px;
 }
 .champ:focus {
-  border-color: var(--or);
-  outline: 2px solid #d6b15c40;
+  border-color: var(--trait);
+  outline: 2px solid #c9627a40;
   outline-offset: 0;
 }
 .champ.faute {
@@ -340,8 +341,8 @@ main.wrap {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
   border-radius: 5px;
   padding: 3px 9px;
   font-weight: 600;
@@ -381,11 +382,11 @@ main.wrap {
   padding: 0 22px;
   border-radius: 8px;
   font-weight: 700;
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
 }
 .btn:hover {
-  background: var(--or-clair);
+  background: var(--accent);
 }
 .btn:disabled {
   opacity: 0.55;
@@ -404,7 +405,7 @@ main.wrap {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  color: var(--or-clair);
+  color: var(--accent);
 }
 
 .titre-vue {
@@ -500,8 +501,8 @@ legend {
   font-size: 14px;
 }
 .choix button[aria-pressed="true"] {
-  border-color: var(--or);
-  box-shadow: inset 0 0 0 1px var(--or);
+  border-color: var(--trait);
+  box-shadow: inset 0 0 0 1px var(--trait);
   background: var(--relief);
   font-weight: 600;
 }
@@ -542,18 +543,18 @@ legend {
   font-variant-numeric: tabular-nums;
 }
 .cal > div button:hover {
-  background: var(--fond);
+  background: var(--relief);
 }
 .cal > div button:disabled {
-  color: #6f6753;
+  color: #b59aa1;
   font-weight: 400;
   text-decoration: line-through;
   cursor: default;
   background: none;
 }
 .cal > div button[aria-pressed="true"] {
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
 }
 .cal.faute {
   outline: 1px solid var(--rouge);
@@ -609,8 +610,8 @@ textarea.champ {
   font: 700 21px/1.2 var(--titre);
 }
 .erreur {
-  background: #371917;
-  color: #ffc9c3;
+  background: #fce5e2;
+  color: #8f231e;
   border-radius: 8px;
   padding: 12px 14px;
   font-weight: 500;
@@ -618,8 +619,8 @@ textarea.champ {
   margin-bottom: 12px;
 }
 .merci {
-  background: var(--or);
-  color: var(--sur-or);
+  background: var(--rose);
+  color: var(--sur-rose);
   border-radius: 10px;
   padding: 26px 22px;
   margin-bottom: 34px;
@@ -630,10 +631,10 @@ textarea.champ {
 }
 .merci p {
   margin-top: 8px;
-  color: #3a3013;
+  color: #5d3440;
 }
 .merci strong {
-  color: var(--sur-or);
+  color: var(--sur-rose);
 }
 .passee {
   padding: 18px 0;
@@ -665,12 +666,12 @@ dialog {
   border-radius: 14px 14px 0 0;
   color: var(--ink);
   background: var(--panneau);
-  border-top: 1px solid var(--or);
+  border-top: 1px solid var(--trait);
   overflow: auto;
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #000000b3;
+  background: #3a222980;
 }
 @media (min-width: 620px) {
   dialog {
@@ -746,7 +747,7 @@ dialog::backdrop {
   position: fixed;
   inset: auto 0 0;
   z-index: 9;
-  background: var(--noir);
+  background: var(--page);
   border-top: 1px solid var(--ligne);
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
 }
@@ -768,7 +769,7 @@ dialog::backdrop {
   translate: -50% 0;
   bottom: calc(84px + env(safe-area-inset-bottom));
   background: var(--ink);
-  color: var(--sur-or);
+  color: #ffffff;
   padding: 12px 18px;
   border-radius: 8px;
   font-size: 15px;
@@ -822,7 +823,7 @@ footer .wrap {
   width: 22px;
   height: 22px;
   flex: none;
-  accent-color: var(--or);
+  accent-color: var(--trait);
   margin: 0;
 }
 .accord.faute {
@@ -860,7 +861,7 @@ footer .wrap {
 }
 .compte-carte .erreur {
   margin: 14px 0 0;
-  color: #ffc9c3;
+  color: #8f231e;
 }
 .compte-pied {
   display: flex;
@@ -873,7 +874,7 @@ footer .wrap {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 20px;
-  border: 1px solid var(--or);
+  border: 1px solid var(--trait);
   border-radius: 10px;
   padding: 18px 20px;
   margin-bottom: 28px;
